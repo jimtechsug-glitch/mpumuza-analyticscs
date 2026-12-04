@@ -97,7 +97,7 @@ export default function PortalLoginPage({ onBackToHome }) {
           </div>
 
           <div className="flex items-center space-x-2">
-            <span className="inline-flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] px-3 py-1 rounded-full font-bold">
+            <span className="inline-flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-3 py-1 rounded-full font-bold">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Portal Online</span>
             </span>
@@ -176,7 +176,7 @@ export default function PortalLoginPage({ onBackToHome }) {
           {/* TAB 1: 1-Click Quick Demo Launcher */}
           {activeTab === 'quick' && (
             <div className="space-y-3 pt-1">
-              <span className="text-[11px] font-extrabold uppercase text-emerald-800 tracking-wider block">
+              <span className="text-xs font-extrabold uppercase text-emerald-800 tracking-wider block">
                 Select an Instant Role to Launch:
               </span>
 
@@ -193,7 +193,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                       <School className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span className="truncate">Secondary Admin (O &amp; A Level)</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 block truncate mt-0.5">St. Mary's College Kitende</span>
+                    <span className="text-xs text-slate-500 block truncate mt-0.5">St. Mary's College Kitende</span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
@@ -209,7 +209,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                       <Building2 className="w-4 h-4 text-teal-600 shrink-0" />
                       <span className="truncate">Primary Admin (PLE)</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 block truncate mt-0.5">Kampala Parents Primary School</span>
+                    <span className="text-xs text-slate-500 block truncate mt-0.5">Kampala Parents Primary School</span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
@@ -225,7 +225,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                       <School className="w-4 h-4 text-indigo-600 shrink-0" />
                       <span className="truncate">Mengo SS Admin</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 block truncate mt-0.5">Mengo Senior School (UACE)</span>
+                    <span className="text-xs text-slate-500 block truncate mt-0.5">Mengo Senior School (UACE)</span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
@@ -241,7 +241,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                       <BookOpen className="w-4 h-4 text-green-600 shrink-0" />
                       <span className="truncate">Teacher Marks Portal</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 block truncate mt-0.5">Tr. Mukasa (Physics &amp; Math)</span>
+                    <span className="text-xs text-slate-500 block truncate mt-0.5">Tr. Mukasa (Physics &amp; Math)</span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
@@ -257,7 +257,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                       <UserCheck className="w-4 h-4 text-teal-600 shrink-0" />
                       <span className="truncate">Parent Portal (Secondary)</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 block truncate mt-0.5">Mugisha Ivan (Kitende)</span>
+                    <span className="text-xs text-slate-500 block truncate mt-0.5">Mugisha Ivan (Kitende)</span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
@@ -273,7 +273,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                       <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span className="truncate">Parent Portal (Primary)</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 block truncate mt-0.5">Okello David (KPS Primary)</span>
+                    <span className="text-xs text-slate-500 block truncate mt-0.5">Okello David (KPS Primary)</span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
@@ -323,8 +323,8 @@ export default function PortalLoginPage({ onBackToHome }) {
               </div>
 
               <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-                <span className="text-[11px] text-emerald-700 font-semibold">Demo: admin123 / teacher123</span>
-                <span className="text-[11px]">256-bit Encrypted Session</span>
+                <span className="text-xs text-emerald-700 font-semibold">Demo: admin123 / teacher123</span>
+                <span className="text-xs">256-bit Encrypted Session</span>
               </div>
 
               <button
@@ -344,7 +344,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   <span>Student &amp; Parent Verification</span>
                 </p>
-                <p className="text-[11px] text-emerald-700 mt-1">
+                <p className="text-xs text-emerald-700 mt-1">
                   Enter the Learner Identification Number (LIN) and 4-digit PIN provided on the student's admission or previous report card.
                 </p>
               </div>
@@ -388,7 +388,7 @@ export default function PortalLoginPage({ onBackToHome }) {
           )}
 
           {/* Footer Security Badges */}
-          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-500">
+          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             <div className="flex items-center space-x-1.5 text-slate-600">
               <Award className="w-4 h-4 text-emerald-600" />
               <span>Official UNEB Grading Architecture</span>

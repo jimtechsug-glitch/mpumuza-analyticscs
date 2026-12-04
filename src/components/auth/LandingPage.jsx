@@ -76,7 +76,7 @@ export default function LandingPage({ onGoToSignIn }) {
               for Ugandan Schools
             </h1>
 
-            <p className="text-slate-500 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+            <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-medium">
               Automate mark processing, Excel uploads, UNEB aggregate calculations,
               printable PDF report cards, parent SMS delivery &amp; dedicated parent access portal.
             </p>

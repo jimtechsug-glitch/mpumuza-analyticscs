@@ -631,7 +631,7 @@ _Powered by Mpumuza Analytics Platform_`;
             <Menu className="w-4 h-4 text-emerald-400" />
             <span>Open Navigation Sidebar</span>
           </div>
-          <span className="text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full font-black uppercase tracking-wider">
+          <span className="text-xs bg-emerald-600 text-white px-2.5 py-0.5 rounded-full font-black uppercase tracking-wider">
             {activeTab}
           </span>
         </button>
@@ -653,7 +653,7 @@ _Powered by Mpumuza Analytics Platform_`;
           
           {/* Quick Actions Panel */}
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block">
+            <span className="text-xs font-extrabold uppercase text-slate-400 tracking-wider block">
               Quick School Actions
             </span>
             <button
@@ -684,7 +684,7 @@ _Powered by Mpumuza Analytics Platform_`;
             
             {/* 1. Academic Management */}
             <div>
-              <span className="text-[10px] font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
+              <span className="text-xs font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
                 Academic Management
               </span>
               <div className="space-y-1 mt-1">
@@ -710,7 +710,7 @@ _Powered by Mpumuza Analytics Platform_`;
                         <Icon className={`w-4 h-4 ${isActive ? 'text-white' : tab.color}`} />
                         <span>{tab.label}</span>
                       </div>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
                         isActive ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200'
                       }`}>
                         {tab.count}
@@ -723,7 +723,7 @@ _Powered by Mpumuza Analytics Platform_`;
 
             {/* 2. Finance & Communications */}
             <div className="border-t border-slate-100 pt-3">
-              <span className="text-[10px] font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
+              <span className="text-xs font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
                 Finance & Communication
               </span>
               <div className="space-y-1 mt-1">
@@ -749,7 +749,7 @@ _Powered by Mpumuza Analytics Platform_`;
                         <span>{tab.label}</span>
                       </div>
                       {tab.badge && (
-                        <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                        <span className={`text-[11px] px-1.5 py-0.5 rounded font-bold ${
                           isActive ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-500 border border-slate-200'
                         }`}>
                           {tab.badge}
@@ -763,7 +763,7 @@ _Powered by Mpumuza Analytics Platform_`;
 
             {/* 3. Reports & Settings */}
             <div className="border-t border-slate-100 pt-3">
-              <span className="text-[10px] font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
+              <span className="text-xs font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
                 Reports & Settings
               </span>
               <div className="space-y-1 mt-1">
@@ -843,8 +843,8 @@ _Powered by Mpumuza Analytics Platform_`;
                       <div className="font-mono text-emerald-700 text-xs font-bold mt-0.5">{std.lin}</div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {std.blocked && <span className="text-[9px] bg-rose-100 text-rose-700 border border-rose-300 px-1.5 py-0.5 rounded-full font-bold">Blocked</span>}
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${isCleared ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300'}`}>
+                      {std.blocked && <span className="text-[11px] bg-rose-100 text-rose-700 border border-rose-300 px-1.5 py-0.5 rounded-full font-bold">Blocked</span>}
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded border ${isCleared ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300'}`}>
                         {isCleared ? 'Fees OK' : 'Fee Bal'}
                       </span>
                     </div>
@@ -852,21 +852,21 @@ _Powered by Mpumuza Analytics Platform_`;
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <span className="text-slate-400 font-bold uppercase text-[10px] block">Class</span>
+                      <span className="text-slate-400 font-bold uppercase text-xs block">Class</span>
                       <span className="font-semibold text-slate-800">{cls?.name || '—'} <span className="text-slate-500">({std.stream})</span></span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-bold uppercase text-[10px] block">Gender</span>
+                      <span className="text-slate-400 font-bold uppercase text-xs block">Gender</span>
                       <span className="font-semibold text-slate-800">{std.gender === 'M' ? 'Male' : 'Female'}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-bold uppercase text-[10px] block">Level</span>
+                      <span className="text-slate-400 font-bold uppercase text-xs block">Level</span>
                       <span className="font-semibold text-slate-800">
                         {isALvl ? (std.combination || 'PCM/ICT') : (cls?.level || 'O-Level')}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-bold uppercase text-[10px] block">Parent PIN</span>
+                      <span className="text-slate-400 font-bold uppercase text-xs block">Parent PIN</span>
                       <span className="font-mono font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">{std.parentPin || '1234'}</span>
                     </div>
                   </div>
@@ -927,9 +927,9 @@ _Powered by Mpumuza Analytics Platform_`;
                       <td className="p-3 font-semibold text-slate-800">{cls?.name || 'Class'} <span className="text-slate-500 font-normal">({std.stream})</span></td>
                       <td className="p-3">
                         {isALvl ? (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">{std.combination || 'PCM / ICT'}</span>
+                          <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">{std.combination || 'PCM / ICT'}</span>
                         ) : (
-                          <span className="text-slate-500 font-medium text-[11px]">{cls?.level || 'O-Level'}</span>
+                          <span className="text-slate-500 font-medium text-xs">{cls?.level || 'O-Level'}</span>
                         )}
                       </td>
                       <td className="p-3">
@@ -938,7 +938,7 @@ _Powered by Mpumuza Analytics Platform_`;
                         </span>
                       </td>
                       <td className="p-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                           std.feeBalanceUGX <= 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
                           std.feeOverride ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' :
                           'bg-rose-100 text-rose-800 border border-rose-300'
@@ -948,7 +948,7 @@ _Powered by Mpumuza Analytics Platform_`;
                       </td>
                       <td className="p-3 text-right">
                         <div className="flex items-center justify-end space-x-1.5">
-                          {std.blocked && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-rose-100 text-rose-700 border border-rose-300 rounded-full text-[9px] font-bold"><Ban className="w-2.5 h-2.5" /> Blocked</span>}
+                          {std.blocked && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-rose-100 text-rose-700 border border-rose-300 rounded-full text-[11px] font-bold"><Ban className="w-2.5 h-2.5" /> Blocked</span>}
                           <button onClick={() => handleOpenEditStudent(std)} className="px-2.5 py-1.5 bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 rounded-lg text-xs font-bold transition-all flex items-center space-x-1">
                             <Settings className="w-3.5 h-3.5 text-slate-600" /><span>Edit/PIN</span>
                           </button>
@@ -1027,7 +1027,7 @@ _Powered by Mpumuza Analytics Platform_`;
                 }`}
               >
                 <span>O-Level (UCE)</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${subjectLevelFilter === 'O-Level' ? 'bg-white/25 text-white' : 'bg-sky-200 text-sky-900'}`}>
+                <span className={`px-1.5 py-0.2 rounded-full text-xs font-black ${subjectLevelFilter === 'O-Level' ? 'bg-white/25 text-white' : 'bg-sky-200 text-sky-900'}`}>
                   {oLevelSubjectsCount}
                 </span>
               </button>
@@ -1043,7 +1043,7 @@ _Powered by Mpumuza Analytics Platform_`;
                 }`}
               >
                 <span>A-Level (UACE)</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${subjectLevelFilter === 'A-Level' ? 'bg-white/25 text-white' : 'bg-purple-200 text-purple-900'}`}>
+                <span className={`px-1.5 py-0.2 rounded-full text-xs font-black ${subjectLevelFilter === 'A-Level' ? 'bg-white/25 text-white' : 'bg-purple-200 text-purple-900'}`}>
                   {aLevelSubjectsCount}
                 </span>
               </button>
@@ -1059,7 +1059,7 @@ _Powered by Mpumuza Analytics Platform_`;
                 }`}
               >
                 <span>Primary (PLE)</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${subjectLevelFilter === 'Primary' ? 'bg-white/25 text-white' : 'bg-emerald-200 text-emerald-950'}`}>
+                <span className={`px-1.5 py-0.2 rounded-full text-xs font-black ${subjectLevelFilter === 'Primary' ? 'bg-white/25 text-white' : 'bg-emerald-200 text-emerald-950'}`}>
                   {primarySubjectsCount}
                 </span>
               </button>
@@ -1082,12 +1082,12 @@ _Powered by Mpumuza Analytics Platform_`;
                         <span className="font-mono text-emerald-900 font-extrabold text-xs bg-white px-2 py-0.5 rounded-lg border border-slate-200">
                           [{sub.code}]
                         </span>
-                        <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${levelBadgeStyle}`}>
+                        <span className={`text-xs font-black px-1.5 py-0.5 rounded border ${levelBadgeStyle}`}>
                           {level}
                         </span>
                       </div>
 
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                         sub.core ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
                         sub.isSubsidiary ? 'bg-indigo-100 text-indigo-800 border border-indigo-300' :
                         'bg-slate-200 text-slate-700'
@@ -1100,7 +1100,7 @@ _Powered by Mpumuza Analytics Platform_`;
                   </div>
 
                   <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
-                    <span className="text-[11px] text-slate-400 font-medium">
+                    <span className="text-xs text-slate-400 font-medium">
                       {level === 'A-Level' ? (sub.isSubsidiary ? 'Subsidiary Paper' : 'Paper 1 & 2 Entries') : 'Standard Assessment'}
                     </span>
                     <button
@@ -1146,10 +1146,10 @@ _Powered by Mpumuza Analytics Platform_`;
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-bold text-slate-900 text-sm truncate">{tr.name}</div>
-                    <div className="text-[10px] text-slate-400 font-mono truncate">{tr.email}</div>
+                    <div className="text-xs text-slate-400 font-mono truncate">{tr.email}</div>
                     {tr.phone && <div className="text-xs text-emerald-800 font-semibold mt-0.5">{tr.phone}</div>}
                   </div>
-                  <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
                     tr.blocked ? 'bg-rose-100 text-rose-700 border border-rose-300' : 'bg-emerald-100 text-emerald-700 border border-emerald-300'
                   }`}>
                     {tr.blocked ? <><Ban className="w-3 h-3" /> Blocked</> : <><CheckCircle2 className="w-3 h-3" /> Active</>}
@@ -1161,7 +1161,7 @@ _Powered by Mpumuza Analytics Platform_`;
                       <div className="flex flex-wrap gap-1">
                         {tr.assignedClasses.map((acId, i) => {
                           const c = schoolClasses.find(cl => cl.id === acId);
-                          return c ? <span key={i} className="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[10px] text-emerald-950 font-semibold">{c.name}</span> : null;
+                          return c ? <span key={i} className="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-xs text-emerald-950 font-semibold">{c.name}</span> : null;
                         })}
                       </div>
                     )}
@@ -1169,7 +1169,7 @@ _Powered by Mpumuza Analytics Platform_`;
                       <div className="flex flex-wrap gap-1">
                         {tr.assignedSubjects.map((subId, i) => {
                           const s = schoolSubjects.find(sb => sb.id === subId);
-                          return s ? <span key={i} className="bg-sky-50 border border-sky-200 px-2 py-0.5 rounded text-[10px] text-sky-900 font-semibold">{s.code}</span> : null;
+                          return s ? <span key={i} className="bg-sky-50 border border-sky-200 px-2 py-0.5 rounded text-xs text-sky-900 font-semibold">{s.code}</span> : null;
                         })}
                       </div>
                     )}
@@ -1200,7 +1200,7 @@ _Powered by Mpumuza Analytics Platform_`;
           <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 font-outfit uppercase tracking-wide text-[11px] border-b border-slate-200">
+                <tr className="bg-slate-50 text-slate-600 font-outfit uppercase tracking-wide text-xs border-b border-slate-200">
                   <th className="px-4 py-3">Teacher</th>
                   <th className="px-4 py-3">Contact</th>
                   <th className="px-4 py-3">Assigned Classes</th>
@@ -1221,7 +1221,7 @@ _Powered by Mpumuza Analytics Platform_`;
                   <tr key={tr.id} className={`hover:bg-slate-50 transition-colors ${tr.blocked ? 'opacity-60 bg-rose-50/40' : ''}`}>
                     <td className="px-4 py-3">
                       <div className="font-bold text-slate-900 text-sm">{tr.name}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">{tr.email}</div>
+                      <div className="text-xs text-slate-400 font-mono">{tr.email}</div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-mono text-emerald-800 font-semibold">{tr.phone || <span className="text-slate-400 font-normal italic">No Phone</span>}</div>
@@ -1232,7 +1232,7 @@ _Powered by Mpumuza Analytics Platform_`;
                           {tr.assignedClasses.map((acId, i) => {
                             const c = schoolClasses.find(cl => cl.id === acId);
                             return c ? (
-                              <span key={i} className="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[10px] text-emerald-950 font-semibold">
+                              <span key={i} className="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-xs text-emerald-950 font-semibold">
                                 {c.name}
                               </span>
                             ) : null;
@@ -1248,7 +1248,7 @@ _Powered by Mpumuza Analytics Platform_`;
                           {tr.assignedSubjects.map((subId, i) => {
                             const s = schoolSubjects.find(sb => sb.id === subId);
                             return s ? (
-                              <span key={i} className="bg-sky-50 border border-sky-200 px-2 py-0.5 rounded text-[10px] text-sky-900 font-semibold">
+                              <span key={i} className="bg-sky-50 border border-sky-200 px-2 py-0.5 rounded text-xs text-sky-900 font-semibold">
                                 {s.code}
                               </span>
                             ) : null;
@@ -1260,11 +1260,11 @@ _Powered by Mpumuza Analytics Platform_`;
                     </td>
                     <td className="px-4 py-3">
                       {tr.blocked ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-100 text-rose-700 border border-rose-300 rounded-full text-[10px] font-bold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-100 text-rose-700 border border-rose-300 rounded-full text-xs font-bold">
                           <Ban className="w-3 h-3" /> Blocked
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-full text-[10px] font-bold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-full text-xs font-bold">
                           <CheckCircle2 className="w-3 h-3" /> Active
                         </span>
                       )}
@@ -1349,7 +1349,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                       <div>
                         <h4 className="text-xl font-extrabold text-slate-900 font-outfit">{cls.name}</h4>
-                        <span className="text-[10px] text-slate-500 font-bold">{classStudents.length} Students Enrolled</span>
+                        <span className="text-xs text-slate-500 font-bold">{classStudents.length} Students Enrolled</span>
                       </div>
                       <span className="text-xs bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full font-bold border border-sky-200">
                         {cls.level}
@@ -1371,7 +1371,7 @@ _Powered by Mpumuza Analytics Platform_`;
                               className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-slate-800 text-xs font-bold flex items-center space-x-1.5 shadow-2xs group"
                             >
                               <span>{st}</span>
-                              <span className="text-[10px] text-slate-400 bg-slate-100 px-1 rounded font-normal">
+                              <span className="text-xs text-slate-400 bg-slate-100 px-1 rounded font-normal">
                                 {streamCount}
                               </span>
                               <button
@@ -1391,7 +1391,7 @@ _Powered by Mpumuza Analytics Platform_`;
 
                   {/* Add Custom Stream Section */}
                   <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                    <span className="block text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider">
+                    <span className="block text-xs font-extrabold text-emerald-900 uppercase tracking-wider">
                       + Add Custom Stream:
                     </span>
 
@@ -1420,13 +1420,13 @@ _Powered by Mpumuza Analytics Platform_`;
 
                     {/* Quick Preset Badges */}
                     <div className="flex flex-wrap gap-1 items-center pt-1">
-                      <span className="text-[10px] text-slate-400 font-medium">Quick presets:</span>
+                      <span className="text-xs text-slate-400 font-medium">Quick presets:</span>
                       {streamSuggestions.filter(sug => !cls.streams.includes(sug)).slice(0, 4).map(sug => (
                         <button
                           key={sug}
                           type="button"
                           onClick={() => addStreamToClass(cls.id, sug)}
-                          className="text-[10px] px-2 py-0.5 bg-slate-200/70 hover:bg-emerald-100 hover:text-emerald-950 rounded font-bold text-slate-700 transition-colors"
+                          className="text-xs px-2 py-0.5 bg-slate-200/70 hover:bg-emerald-100 hover:text-emerald-950 rounded font-bold text-slate-700 transition-colors"
                         >
                           +{sug}
                         </button>
@@ -1454,7 +1454,7 @@ _Powered by Mpumuza Analytics Platform_`;
             return (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-xs">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
                     Total Required Tuition
                   </span>
                   <span className="text-xl font-extrabold text-slate-900 font-mono">
@@ -1463,7 +1463,7 @@ _Powered by Mpumuza Analytics Platform_`;
                 </div>
 
                 <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-xs">
-                  <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider block mb-1">
                     Total Collected Fees
                   </span>
                   <span className="text-xl font-extrabold text-emerald-700 font-mono">
@@ -1472,7 +1472,7 @@ _Powered by Mpumuza Analytics Platform_`;
                 </div>
 
                 <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-xs">
-                  <span className="text-[11px] font-bold text-rose-600 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-rose-600 uppercase tracking-wider block mb-1">
                     Outstanding Balances
                   </span>
                   <span className="text-xl font-extrabold text-rose-700 font-mono">
@@ -1481,7 +1481,7 @@ _Powered by Mpumuza Analytics Platform_`;
                 </div>
 
                 <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-xs">
-                  <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider block mb-1">
                     Report Card Clearance
                   </span>
                   <span className="text-xl font-extrabold text-slate-900">
@@ -1571,7 +1571,7 @@ _Powered by Mpumuza Analytics Platform_`;
 
               {/* Quick Fee Presets */}
               <div className="flex flex-wrap gap-2 items-center pt-1">
-                <span className="text-[10px] text-emerald-950/70 font-extrabold uppercase tracking-wider">Quick Presets:</span>
+                <span className="text-xs text-emerald-950/70 font-extrabold uppercase tracking-wider">Quick Presets:</span>
                 {[
                   { label: '650,000 UGX (Primary Tuition)', amount: 650000 },
                   { label: '850,000 UGX (Day Students)', amount: 850000 },
@@ -1583,7 +1583,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     key={preset.label}
                     type="button"
                     onClick={() => setFeeConfigAmount(preset.amount)}
-                    className="text-[10px] px-2.5 py-1 bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 rounded-lg font-mono font-bold text-emerald-950 transition-all shadow-2xs"
+                    className="text-xs px-2.5 py-1 bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 rounded-lg font-mono font-bold text-emerald-950 transition-all shadow-2xs"
                   >
                     {preset.label}
                   </button>
@@ -1667,7 +1667,7 @@ _Powered by Mpumuza Analytics Platform_`;
                         </td>
 
                         <td className="p-3 text-center">
-                          <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold ${
+                          <span className={`px-2.5 py-1 rounded-md text-xs font-bold ${
                             !isLocked ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'
                           }`}>
                             {!isLocked ? 'RELEASED' : 'LOCKED (Fee Bal)'}
@@ -1836,7 +1836,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     <td className="p-3 font-mono text-slate-500">{new Date(log.timestamp).toLocaleString()}</td>
                     <td className="p-3 font-bold text-slate-900">{log.userName}</td>
                     <td className="p-3">
-                      <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-bold border border-slate-300">
+                      <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-xs font-bold border border-slate-300">
                         {log.category}
                       </span>
                     </td>
@@ -2034,7 +2034,7 @@ _Powered by Mpumuza Analytics Platform_`;
                   className="w-full bg-white border border-emerald-300 rounded-xl px-4 py-2 text-sm font-bold text-emerald-950 focus:outline-none focus:border-emerald-600"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  <span className="text-[10px] text-emerald-900/80 font-bold">Quick Presets:</span>
+                  <span className="text-xs text-emerald-900/80 font-bold">Quick Presets:</span>
                   {[
                     'Monday, 14th September 2026',
                     'Monday, 21st September 2026',
@@ -2045,7 +2045,7 @@ _Powered by Mpumuza Analytics Platform_`;
                       key={d}
                       type="button"
                       onClick={() => setSettingsForm({ ...settingsForm, nextTermBegins: d })}
-                      className="text-[10px] px-2.5 py-0.5 bg-white border border-emerald-200 rounded-lg text-emerald-950 font-bold hover:bg-emerald-100 transition-colors"
+                      className="text-xs px-2.5 py-0.5 bg-white border border-emerald-200 rounded-lg text-emerald-950 font-bold hover:bg-emerald-100 transition-colors"
                     >
                       {d}
                     </button>
@@ -2179,7 +2179,7 @@ _Powered by Mpumuza Analytics Platform_`;
                   {settingsForm.badgeUrl ? (
                     <img src={settingsForm.badgeUrl} alt="Preview" className="h-full w-full object-contain" />
                   ) : (
-                    <span className="text-[10px] text-slate-400 font-bold text-center">No Logo</span>
+                    <span className="text-xs text-slate-400 font-bold text-center">No Logo</span>
                   )}
                 </div>
                 
@@ -2368,7 +2368,7 @@ _Powered by Mpumuza Analytics Platform_`;
 
               {/* 1-Click Popular Subject Presets */}
               <div className="bg-emerald-50/70 border border-emerald-200 p-3 rounded-2xl space-y-2">
-                <span className="text-[11px] font-extrabold text-emerald-950 uppercase tracking-wider block">
+                <span className="text-xs font-extrabold text-emerald-950 uppercase tracking-wider block">
                   Quick Select Common Ugandan Subjects:
                 </span>
                 <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
@@ -2383,7 +2383,7 @@ _Powered by Mpumuza Analytics Platform_`;
                         isSubsidiary: preset.isSubsidiary || false,
                         category: preset.category
                       })}
-                      className="text-[10px] px-2.5 py-1 bg-white hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-lg font-bold text-slate-700 transition-colors flex items-center space-x-1"
+                      className="text-xs px-2.5 py-1 bg-white hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-lg font-bold text-slate-700 transition-colors flex items-center space-x-1"
                     >
                       <span className="font-mono text-emerald-800">[{preset.code}]</span>
                       <span>{preset.name}</span>
@@ -2447,7 +2447,7 @@ _Powered by Mpumuza Analytics Platform_`;
               onChange={(e) => setTeacherForm({ ...teacherForm, password: e.target.value })}
               className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
             />
-            <p className="text-[10px] text-slate-500 mt-1">This is the default password they will use to login to the portal.</p>
+            <p className="text-xs text-slate-500 mt-1">This is the default password they will use to login to the portal.</p>
           </div>
 
           <div className="space-y-4 pt-2 border-t border-slate-200">
@@ -2620,7 +2620,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     <label className="block text-xs font-extrabold text-indigo-950 uppercase tracking-wide">
                       A' Level Subject Combination *
                     </label>
-                    <span className="text-[10px] text-indigo-700 font-semibold bg-indigo-100 px-2 py-0.5 rounded border border-indigo-300">
+                    <span className="text-xs text-indigo-700 font-semibold bg-indigo-100 px-2 py-0.5 rounded border border-indigo-300">
                       UACE Principal + Subsidiary
                     </span>
                   </div>
@@ -2635,14 +2635,14 @@ _Powered by Mpumuza Analytics Platform_`;
                   />
 
                   <div>
-                    <span className="text-[10px] text-slate-500 font-bold block mb-1">Quick Select Preset:</span>
+                    <span className="text-xs text-slate-500 font-bold block mb-1">Quick Select Preset:</span>
                     <div className="flex flex-wrap gap-1.5">
                       {popularCombinations.map(comb => (
                         <button
                           key={comb}
                           type="button"
                           onClick={() => setStudentForm({ ...studentForm, combination: comb })}
-                          className={`text-[10px] px-2 py-1 rounded-lg font-mono font-bold transition-all border ${
+                          className={`text-xs px-2 py-1 rounded-lg font-mono font-bold transition-all border ${
                             studentForm.combination === comb
                               ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
                               : 'bg-white text-indigo-900 border-indigo-200 hover:bg-indigo-100'
@@ -2699,7 +2699,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     {studentForm.photoUrl ? (
                       <img src={studentForm.photoUrl} alt="Preview" className="h-full w-full object-cover" />
                     ) : (
-                      <span className="text-[8px] font-bold text-slate-400 text-center">Photo</span>
+                      <span className="text-[11px] font-bold text-slate-400 text-center">Photo</span>
                     )}
                   </div>
                   <input
@@ -2834,7 +2834,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     <label className="block text-xs font-extrabold text-indigo-950 uppercase tracking-wide">
                       A' Level Subject Combination *
                     </label>
-                    <span className="text-[10px] text-indigo-700 font-semibold bg-indigo-100 px-2 py-0.5 rounded border border-indigo-300">
+                    <span className="text-xs text-indigo-700 font-semibold bg-indigo-100 px-2 py-0.5 rounded border border-indigo-300">
                       UACE Principal + Subsidiary
                     </span>
                   </div>
@@ -2849,14 +2849,14 @@ _Powered by Mpumuza Analytics Platform_`;
                   />
 
                   <div>
-                    <span className="text-[10px] text-slate-500 font-bold block mb-1">Quick Select Preset:</span>
+                    <span className="text-xs text-slate-500 font-bold block mb-1">Quick Select Preset:</span>
                     <div className="flex flex-wrap gap-1.5">
                       {popularCombinations.map(comb => (
                         <button
                           key={comb}
                           type="button"
                           onClick={() => setEditStudentForm({ ...editStudentForm, combination: comb })}
-                          className={`text-[10px] px-2 py-1 rounded-lg font-mono font-bold transition-all border ${
+                          className={`text-xs px-2 py-1 rounded-lg font-mono font-bold transition-all border ${
                             editStudentForm.combination === comb
                               ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
                               : 'bg-white text-indigo-900 border-indigo-200 hover:bg-indigo-100'
@@ -2890,7 +2890,7 @@ _Powered by Mpumuza Analytics Platform_`;
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Required Term Fee (UGX)</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Required Term Fee (UGX)</label>
                     <input
                       type="number"
                       min="0"
@@ -2900,7 +2900,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Amount Paid (UGX)</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Amount Paid (UGX)</label>
                     <input
                       type="number"
                       min="0"
@@ -2910,7 +2910,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     />
                   </div>
                 </div>
-                <div className="text-[11px] text-emerald-800 font-medium flex items-center justify-between">
+                <div className="text-xs text-emerald-800 font-medium flex items-center justify-between">
                   <span>Computed Balance:</span>
                   <span className="font-mono font-bold">
                     UGX {Math.max(0, (Number(editStudentForm.feeRequiredUGX) || 0) - (Number(editStudentForm.feePaidUGX) || 0)).toLocaleString()}
@@ -2926,7 +2926,7 @@ _Powered by Mpumuza Analytics Platform_`;
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Parent Secret PIN *</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Parent Secret PIN *</label>
                     <input
                       type="text"
                       required
@@ -2937,7 +2937,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Parent Phone (SMS)</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Parent Phone (SMS)</label>
                     <input
                       type="text"
                       placeholder="e.g. 0772123456"
@@ -2947,7 +2947,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     />
                   </div>
                 </div>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   The parent uses LIN: <strong className="font-mono text-slate-700">{editStudentForm.lin || 'LIN-XXXX'}</strong> and this Secret PIN to sign in.
                 </p>
               </div>
@@ -2960,7 +2960,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     {editStudentForm.photoUrl ? (
                       <img src={editStudentForm.photoUrl} alt="Preview" className="h-full w-full object-cover" />
                     ) : (
-                      <span className="text-[8px] font-bold text-slate-400 text-center">Photo</span>
+                      <span className="text-[11px] font-bold text-slate-400 text-center">Photo</span>
                     )}
                   </div>
                   <input
@@ -3088,33 +3088,33 @@ _Powered by Mpumuza Analytics Platform_`;
             />
 
             <div className="mt-2 space-y-1">
-              <span className="text-[10px] text-slate-500 font-bold block">Quick Presets:</span>
+              <span className="text-xs text-slate-500 font-bold block">Quick Presets:</span>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={() => setClassForm({ ...classForm, streams: 'North, South, East, West' })}
-                  className="text-[10px] px-2 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-md font-bold text-slate-700"
+                  className="text-xs px-2 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-md font-bold text-slate-700"
                 >
                   Compass (North, South, East, West)
                 </button>
                 <button
                   type="button"
                   onClick={() => setClassForm({ ...classForm, streams: 'Blue, Red, Yellow, Green' })}
-                  className="text-[10px] px-2 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-md font-bold text-slate-700"
+                  className="text-xs px-2 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-md font-bold text-slate-700"
                 >
                   Colors (Blue, Red, Yellow, Green)
                 </button>
                 <button
                   type="button"
                   onClick={() => setClassForm({ ...classForm, streams: 'Sciences, Arts, Commercial' })}
-                  className="text-[10px] px-2 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-md font-bold text-slate-700"
+                  className="text-xs px-2 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-md font-bold text-slate-700"
                 >
                   A-Level Tracks (Sciences, Arts, Commercial)
                 </button>
                 <button
                   type="button"
                   onClick={() => setClassForm({ ...classForm, streams: 'A, B, C, D' })}
-                  className="text-[10px] px-2 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-md font-bold text-slate-700"
+                  className="text-xs px-2 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-950 border border-slate-200 rounded-md font-bold text-slate-700"
                 >
                   Letters (A, B, C, D)
                 </button>

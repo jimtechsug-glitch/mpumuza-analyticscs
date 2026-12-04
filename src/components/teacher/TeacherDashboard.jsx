@@ -501,7 +501,7 @@ export default function TeacherDashboard() {
                 </div>
                 <div>
                   <h3 className="text-xs font-extrabold text-slate-900 font-outfit uppercase tracking-wider">Teacher Portal</h3>
-                  <span className="text-[10px] text-slate-500">{currentSchool?.name}</span>
+                  <span className="text-xs text-slate-500">{currentSchool?.name}</span>
                 </div>
               </div>
               <button
@@ -515,12 +515,12 @@ export default function TeacherDashboard() {
             {/* Quick Context & Class Switcher inside Drawer */}
             <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-3.5 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Class & Stream</span>
-                <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded-full font-bold">{enrolledStudents.length} Students</span>
+                <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Class & Stream</span>
+                <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full font-bold">{enrolledStudents.length} Students</span>
               </div>
               <div className="space-y-2">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-1">Class</label>
+                  <label className="block text-xs font-bold text-slate-400 mb-1">Class</label>
                   <select
                     value={selectedClassId}
                     onChange={(e) => setSelectedClassId(e.target.value)}
@@ -533,7 +533,7 @@ export default function TeacherDashboard() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">Stream</label>
+                    <label className="block text-xs font-bold text-slate-400 mb-1">Stream</label>
                     <select
                       value={selectedStream}
                       onChange={(e) => setSelectedStream(e.target.value)}
@@ -545,7 +545,7 @@ export default function TeacherDashboard() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">Student</label>
+                    <label className="block text-xs font-bold text-slate-400 mb-1">Student</label>
                     <select
                       value={selectedStudentId}
                       onChange={(e) => setSelectedStudentId(e.target.value)}
@@ -564,7 +564,7 @@ export default function TeacherDashboard() {
 
             {/* Navigation Tabs in Drawer */}
             <div className="space-y-1 pt-1">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 px-2 tracking-wider block">Menu</span>
+              <span className="text-xs font-extrabold uppercase text-slate-400 px-2 tracking-wider block">Menu</span>
               {[
                 { id: 'marks', label: 'Mark Entry Grid', icon: FileSpreadsheet },
                 { id: 'ncdc', label: 'NCDC Formative (AoI)', icon: Target },
@@ -603,7 +603,7 @@ export default function TeacherDashboard() {
                 <BookOpen className="w-6 h-6 sm:w-7 sm:h-7" />
               </span>
               <div>
-                <span className="text-[10px] sm:text-[11px] uppercase tracking-widest text-sky-200 font-bold block">Teacher Academic Portal</span>
+                <span className="text-xs uppercase tracking-widest text-sky-200 font-bold block">Teacher Academic Portal</span>
                 <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white font-outfit leading-tight">
                   {currentUser?.name || 'Subject Teacher'} &mdash; {currentSchool?.name}
                 </h1>
@@ -643,7 +643,7 @@ export default function TeacherDashboard() {
             <Menu className="w-4 h-4 text-emerald-400" />
             <span>Open Menu &amp; Class Switcher</span>
           </div>
-          <span className="text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full font-black uppercase tracking-wider">
+          <span className="text-xs bg-emerald-600 text-white px-2.5 py-0.5 rounded-full font-black uppercase tracking-wider">
             {activeTab}
           </span>
         </button>
@@ -661,8 +661,8 @@ export default function TeacherDashboard() {
       {/* Mobile Inline Quick Student Switcher (shown only on mobile when on marks tab) */}
       <div className="lg:hidden bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Quick Student Switcher</span>
-          <span className="text-[10px] text-emerald-700 font-bold font-mono">{currentClass?.name} ({selectedStream})</span>
+          <span className="text-xs font-extrabold uppercase text-slate-400 tracking-wider">Quick Student Switcher</span>
+          <span className="text-xs text-emerald-700 font-bold font-mono">{currentClass?.name} ({selectedStream})</span>
         </div>
         <select
           value={selectedStudentId}
@@ -685,7 +685,7 @@ export default function TeacherDashboard() {
           
           {/* Quick Action Panel in Sidebar */}
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
-            <span className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block">
+            <span className="text-xs font-extrabold uppercase text-slate-400 tracking-wider block">
               Quick Subject Actions
             </span>
             <button
@@ -703,10 +703,10 @@ export default function TeacherDashboard() {
           {/* Current Selection Context Card */}
           <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white border border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
                 Active Context
               </span>
-              <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded-full font-bold">
+              <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full font-bold">
                 {enrolledStudents.length} Students
               </span>
             </div>
@@ -723,7 +723,7 @@ export default function TeacherDashboard() {
             {/* Quick Class / Stream / Subject Switcher Dropdowns */}
             <div className="space-y-2 pt-2 border-t border-slate-700">
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 mb-1">Class Level</label>
+                <label className="block text-xs font-bold text-slate-400 mb-1">Class Level</label>
                 <select
                   value={selectedClassId}
                   onChange={(e) => setSelectedClassId(e.target.value)}
@@ -739,7 +739,7 @@ export default function TeacherDashboard() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-1">Stream</label>
+                  <label className="block text-xs font-bold text-slate-400 mb-1">Stream</label>
                   <select
                     value={selectedStream}
                     onChange={(e) => setSelectedStream(e.target.value)}
@@ -752,7 +752,7 @@ export default function TeacherDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-1">Student</label>
+                  <label className="block text-xs font-bold text-slate-400 mb-1">Student</label>
                   <select
                     value={selectedStudentId}
                     onChange={(e) => setSelectedStudentId(e.target.value)}
@@ -774,7 +774,7 @@ export default function TeacherDashboard() {
             
             {/* Group 1: Mark Sheet & Grading */}
             <div>
-              <span className="text-[10px] font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
+              <span className="text-xs font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
                 Mark Entry & Analysis
               </span>
               <div className="space-y-1 mt-1">
@@ -791,7 +791,7 @@ export default function TeacherDashboard() {
                     <FileSpreadsheet className={`w-4 h-4 ${activeTab === 'marks' ? 'text-white' : 'text-emerald-700'}`} />
                     <span>Mark Entry Grid</span>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
                     activeTab === 'marks' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200'
                   }`}>
                     {enrolledStudents.length}
@@ -811,7 +811,7 @@ export default function TeacherDashboard() {
                     <Target className={`w-4 h-4 ${activeTab === 'ncdc' ? 'text-white' : 'text-emerald-600'}`} />
                     <span>NCDC Assessment (AoI)</span>
                   </div>
-                  <span className={`text-[9px] px-2 py-0.5 rounded-full font-extrabold ${
+                  <span className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
                     activeTab === 'ncdc' ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                   }`}>
                     20% UNEB
@@ -831,7 +831,7 @@ export default function TeacherDashboard() {
                     <MessageSquareQuote className={`w-4 h-4 ${activeTab === 'remarks' ? 'text-white' : 'text-emerald-700'}`} />
                     <span>Class Remarks</span>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
                     activeTab === 'remarks' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200'
                   }`}>
                     {enrolledStudents.length}
@@ -851,7 +851,7 @@ export default function TeacherDashboard() {
                     <BarChart3 className={`w-4 h-4 ${activeTab === 'analytics' ? 'text-white' : 'text-indigo-600'}`} />
                     <span>Subject Analytics</span>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
                     activeTab === 'analytics' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200'
                   }`}>
                     {classAvgScore}% Avg
@@ -862,7 +862,7 @@ export default function TeacherDashboard() {
 
             {/* Group 2: Student Rosters & Standards */}
             <div className="border-t border-slate-100 pt-3">
-              <span className="text-[10px] font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
+              <span className="text-xs font-extrabold uppercase text-emerald-900 tracking-wider px-3 py-1 block font-outfit">
                 Roster & References
               </span>
               <div className="space-y-1 mt-1">
@@ -879,7 +879,7 @@ export default function TeacherDashboard() {
                     <Users className={`w-4 h-4 ${activeTab === 'roster' ? 'text-white' : 'text-blue-600'}`} />
                     <span>Class Student Roster</span>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
                     activeTab === 'roster' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200'
                   }`}>
                     {enrolledStudents.length}
@@ -899,7 +899,7 @@ export default function TeacherDashboard() {
                     <Award className={`w-4 h-4 ${activeTab === 'grading' ? 'text-white' : 'text-emerald-600'}`} />
                     <span>UNEB Grading Scale</span>
                   </div>
-                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded font-bold ${
                     activeTab === 'grading' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-500 border border-slate-200'
                   }`}>
                     Official
@@ -930,7 +930,7 @@ export default function TeacherDashboard() {
                       <span className="text-sm font-bold text-slate-800">{selectedStudent.name}</span>
                     </div>
                   )}
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-xs text-slate-400 mt-1">
                     BOT {currentSchool.botWeight || 20}% · MOT {currentSchool.motWeight || 20}% · EOT {currentSchool.eotWeight || 60}%
                     {isClassALevel && <span className="ml-2 text-indigo-500 font-semibold">· A-Level: Paper 1 &amp; 2 averaged per subject</span>}
                   </p>
@@ -996,29 +996,29 @@ export default function TeacherDashboard() {
                   <table className="border-collapse text-xs w-full" style={{ borderSpacing: 0 }}>
                     <thead>
                       <tr className="bg-slate-900 text-white font-outfit uppercase">
-                        <th rowSpan={2} className="p-2.5 text-left min-w-[160px] border border-slate-700 font-bold text-[11px]">
+                        <th rowSpan={2} className="p-2.5 text-left min-w-[160px] border border-slate-700 font-bold text-xs">
                           Subject
                         </th>
-                        <th colSpan={2} className="p-2 text-center border border-slate-700 bg-sky-900 text-sky-200 font-bold text-[11px]">
+                        <th colSpan={2} className="p-2 text-center border border-slate-700 bg-sky-900 text-sky-200 font-bold text-xs">
                           BOT ({currentSchool.botWeight || 20}%)
                         </th>
-                        <th colSpan={2} className="p-2 text-center border border-slate-700 bg-indigo-900 text-indigo-200 font-bold text-[11px]">
+                        <th colSpan={2} className="p-2 text-center border border-slate-700 bg-indigo-900 text-indigo-200 font-bold text-xs">
                           MOT ({currentSchool.motWeight || 20}%)
                         </th>
-                        <th colSpan={2} className="p-2 text-center border border-slate-700 bg-purple-900 text-purple-200 font-bold text-[11px]">
+                        <th colSpan={2} className="p-2 text-center border border-slate-700 bg-purple-900 text-purple-200 font-bold text-xs">
                           EOT ({currentSchool.eotWeight || 60}%)
                         </th>
-                        <th rowSpan={2} className="p-2.5 text-center border border-slate-700 bg-emerald-800 text-emerald-100 font-bold text-[11px] w-16">
+                        <th rowSpan={2} className="p-2.5 text-center border border-slate-700 bg-emerald-800 text-emerald-100 font-bold text-xs w-16">
                           Final %
                         </th>
-                        <th rowSpan={2} className="p-2.5 text-center border border-slate-700 font-bold text-[11px] w-14">
+                        <th rowSpan={2} className="p-2.5 text-center border border-slate-700 font-bold text-xs w-14">
                           Grade
                         </th>
-                        <th rowSpan={2} className="p-2.5 text-left border border-slate-700 font-bold text-[11px] min-w-[160px]">
+                        <th rowSpan={2} className="p-2.5 text-left border border-slate-700 font-bold text-xs min-w-[160px]">
                           Remark
                         </th>
                       </tr>
-                      <tr className="bg-slate-800 text-slate-300 text-[11px] font-bold font-outfit uppercase">
+                      <tr className="bg-slate-800 text-slate-300 text-xs font-bold font-outfit uppercase">
                         <th className="py-1.5 px-2 text-center border border-slate-700 bg-sky-900/60 w-14">1</th>
                         <th className="py-1.5 px-2 text-center border border-slate-700 bg-sky-900/60 w-14">2</th>
                         <th className="py-1.5 px-2 text-center border border-slate-700 bg-indigo-900/60 w-14">1</th>
@@ -1081,7 +1081,7 @@ export default function TeacherDashboard() {
                               <div className="flex items-center gap-1.5">
                                 <span>{sub.name}</span>
                                 {isSubsidiarySub && isClassALevel && (
-                                  <span className="text-[9px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-1 py-0.5 rounded shrink-0">SUB</span>
+                                  <span className="text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-1 py-0.5 rounded shrink-0">SUB</span>
                                 )}
                               </div>
                             </td>
@@ -1098,7 +1098,7 @@ export default function TeacherDashboard() {
                               {twoPapers ? (
                                 <input type="number" min="0" max="100" placeholder="–" value={data.bot2 ?? ''} onChange={(e) => handleCellChange(sub.id, 'bot2', e.target.value)} className={inputCls} />
                               ) : (
-                                <span className="text-slate-300 text-[10px]">—</span>
+                                <span className="text-slate-300 text-xs">—</span>
                               )}
                             </td>
 
@@ -1114,7 +1114,7 @@ export default function TeacherDashboard() {
                               {twoPapers ? (
                                 <input type="number" min="0" max="100" placeholder="–" value={data.mot2 ?? ''} onChange={(e) => handleCellChange(sub.id, 'mot2', e.target.value)} className={inputCls} />
                               ) : (
-                                <span className="text-slate-300 text-[10px]">—</span>
+                                <span className="text-slate-300 text-xs">—</span>
                               )}
                             </td>
 
@@ -1130,7 +1130,7 @@ export default function TeacherDashboard() {
                               {twoPapers ? (
                                 <input type="number" min="0" max="100" placeholder="–" value={data.eot2 ?? ''} onChange={(e) => handleCellChange(sub.id, 'eot2', e.target.value)} className={inputCls} />
                               ) : (
-                                <span className="text-slate-300 text-[10px]">—</span>
+                                <span className="text-slate-300 text-xs">—</span>
                               )}
                             </td>
 
@@ -1390,7 +1390,7 @@ export default function TeacherDashboard() {
                 </div>
 
                 <div className="space-y-2">
-                  <span className="text-[10px] text-emerald-950 font-extrabold uppercase tracking-wider block">
+                  <span className="text-xs text-emerald-950 font-extrabold uppercase tracking-wider block">
                     Quick Preset Remark Suggestions (Click to insert &amp; apply):
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1408,7 +1408,7 @@ export default function TeacherDashboard() {
                           setBulkRemarkText(preset);
                           handleApplyBulkRemark(preset);
                         }}
-                        className="text-[10px] px-2.5 py-1 bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 rounded-lg text-emerald-950 font-medium transition-all shadow-2xs text-left"
+                        className="text-xs px-2.5 py-1 bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 rounded-lg text-emerald-950 font-medium transition-all shadow-2xs text-left"
                       >
                         "{preset.slice(0, 48)}..."
                       </button>
@@ -1450,12 +1450,12 @@ export default function TeacherDashboard() {
                         <div key={std.id} className="p-4 hover:bg-slate-50/80 transition-colors space-y-3">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center space-x-3">
-                              <span className="w-6 h-6 rounded-full bg-slate-100 border border-slate-300 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">
+                              <span className="w-6 h-6 rounded-full bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">
                                 {index + 1}
                               </span>
                               <div>
                                 <span className="font-bold text-slate-900 text-sm font-outfit">{std.name}</span>
-                                <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono">
+                                <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
                                   <span>LIN: <strong className="text-emerald-800">{std.lin}</strong></span>
                                   {std.combination && <span className="text-indigo-600 font-semibold bg-indigo-50 px-1.5 rounded">[{std.combination}]</span>}
                                 </div>
@@ -1474,9 +1474,9 @@ export default function TeacherDashboard() {
 
                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
                             <div>
-                              <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center justify-between">
+                              <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
                                 <span>Class Teacher's Remark</span>
-                                <span className="text-[9px] text-slate-400 font-normal">Printed on report card</span>
+                                <span className="text-[11px] text-slate-400 font-normal">Printed on report card</span>
                               </label>
                               <textarea
                                 rows={2}
@@ -1488,9 +1488,9 @@ export default function TeacherDashboard() {
                             </div>
 
                             <div>
-                              <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center justify-between">
+                              <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
                                 <span>Head Teacher's Comment</span>
-                                <span className="text-[9px] text-slate-400 font-normal">Optional</span>
+                                <span className="text-[11px] text-slate-400 font-normal">Optional</span>
                               </label>
                               <textarea
                                 rows={2}
@@ -1504,7 +1504,7 @@ export default function TeacherDashboard() {
 
                           {/* Quick 1-Click Pill Suggestions for this student */}
                           <div className="flex flex-wrap gap-1 items-center pt-0.5">
-                            <span className="text-[9px] text-slate-400 font-bold uppercase mr-1">Quick Fill:</span>
+                            <span className="text-[11px] text-slate-400 font-bold uppercase mr-1">Quick Fill:</span>
                             {[
                               `${std.name} is polite, hardworking, and disciplined. Demonstrates high classroom engagement.`,
                               `Excellent performance recorded. Keep up the high standard of academic excellence!`,
@@ -1515,7 +1515,7 @@ export default function TeacherDashboard() {
                                 key={pIdx}
                                 type="button"
                                 onClick={() => handleRemarkFieldChange(std.id, 'classTeacherRemark', preset)}
-                                className="text-[9.5px] px-2 py-0.5 bg-slate-50 hover:bg-emerald-100 hover:text-emerald-950 text-slate-600 rounded border border-slate-200 transition-colors"
+                                className="text-[11px] px-2 py-0.5 bg-slate-50 hover:bg-emerald-100 hover:text-emerald-950 text-slate-600 rounded border border-slate-200 transition-colors"
                               >
                                 {preset.slice(0, 32)}...
                               </button>
@@ -1539,7 +1539,7 @@ export default function TeacherDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-slate-200">
                 <div>
                   <div className="flex items-center space-x-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
                       NCDC Lower Secondary Framework
                     </span>
                     <span className="text-xs text-slate-400">&bull;</span>
@@ -1577,7 +1577,7 @@ export default function TeacherDashboard() {
               <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <div>
-                    <label className="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Assessment Subject</label>
+                    <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">Assessment Subject</label>
                     <select
                       value={ncdcSubjectId}
                       onChange={(e) => setNcdcSubjectId(e.target.value)}
@@ -1590,7 +1590,7 @@ export default function TeacherDashboard() {
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">AoI Entry Scale</label>
+                    <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">AoI Entry Scale</label>
                     <div className="flex items-center bg-white border border-slate-300 rounded-xl p-0.5">
                       <button
                         type="button"
@@ -1617,11 +1617,11 @@ export default function TeacherDashboard() {
                 {/* Quick UNEB Summary Pills */}
                 <div className="flex items-center gap-2">
                   <div className="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-center">
-                    <span className="text-[9px] text-slate-400 font-bold uppercase block">Formative Weight</span>
+                    <span className="text-[11px] text-slate-400 font-bold uppercase block">Formative Weight</span>
                     <span className="text-xs font-black text-emerald-700">20% (UNEB)</span>
                   </div>
                   <div className="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-center">
-                    <span className="text-[9px] text-slate-400 font-bold uppercase block">Summative Weight</span>
+                    <span className="text-[11px] text-slate-400 font-bold uppercase block">Summative Weight</span>
                     <span className="text-xs font-black text-blue-700">80% (End Term)</span>
                   </div>
                 </div>
@@ -1662,7 +1662,7 @@ export default function TeacherDashboard() {
                           NCDC Competency Band
                         </th>
                       </tr>
-                      <tr className="bg-slate-800 text-slate-300 text-[11px] font-bold font-outfit uppercase">
+                      <tr className="bg-slate-800 text-slate-300 text-xs font-bold font-outfit uppercase">
                         <th className="py-1 px-2 text-center border border-slate-700 bg-emerald-900/60 w-16">AoI 1</th>
                         <th className="py-1 px-2 text-center border border-slate-700 bg-emerald-900/60 w-16">AoI 2</th>
                         <th className="py-1 px-2 text-center border border-slate-700 bg-emerald-900/60 w-16">AoI 3</th>
@@ -1679,7 +1679,7 @@ export default function TeacherDashboard() {
                             <td className="p-2 text-center text-slate-400 font-mono border border-slate-200">{idx + 1}</td>
                             <td className="p-2 border border-slate-200">
                               <div className="font-bold text-slate-900">{std.name}</div>
-                              <div className="text-[10px] font-mono text-emerald-800">LIN: {std.lin}</div>
+                              <div className="text-xs font-mono text-emerald-800">LIN: {std.lin}</div>
                             </td>
 
                             {/* AoI 1 */}
@@ -1759,7 +1759,7 @@ export default function TeacherDashboard() {
 
                             {/* Competency Band */}
                             <td className="p-2 border border-slate-200">
-                              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold block text-center truncate ${
+                              <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold block text-center truncate ${
                                 result.badgeColor === 'emerald' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
                                 result.badgeColor === 'blue' ? 'bg-blue-100 text-blue-800 border border-blue-300' :
                                 result.badgeColor === 'amber' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' :
@@ -1932,11 +1932,11 @@ export default function TeacherDashboard() {
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs text-emerald-800 pt-1">
                     <div className="bg-white/80 p-2 rounded-xl border border-emerald-100">
-                      <span className="text-[10px] text-slate-500 block uppercase font-bold">Students Matched</span>
+                      <span className="text-xs text-slate-500 block uppercase font-bold">Students Matched</span>
                       <span className="text-lg font-black text-emerald-700">{excelParsedSummary.matchedStudentsCount}</span>
                     </div>
                     <div className="bg-white/80 p-2 rounded-xl border border-emerald-100">
-                      <span className="text-[10px] text-slate-500 block uppercase font-bold">Mark Entries Extracted</span>
+                      <span className="text-xs text-slate-500 block uppercase font-bold">Mark Entries Extracted</span>
                       <span className="text-lg font-black text-emerald-700">{excelParsedSummary.markEntriesCount}</span>
                     </div>
                   </div>

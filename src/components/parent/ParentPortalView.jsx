@@ -102,10 +102,10 @@ ${portalUrl}`;
             <h3 className="text-xl font-extrabold text-slate-900 font-outfit">{student.name}</h3>
             <span className="font-mono text-emerald-800 font-bold text-xs">LIN: {student.lin}</span>
           </div>
-          <div className="text-xs text-slate-600 pt-2 border-t border-slate-200 space-y-1.5">
-            <div className="flex justify-between"><span className="text-slate-400">Stream:</span> <span className="font-bold text-slate-800">{student.stream || 'A'}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Gender:</span> <span className="font-bold text-slate-800">{student.gender === 'M' ? 'Male' : 'Female'}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">House:</span> <span className="font-bold text-slate-800">{student.house || 'General'}</span></div>
+          <div className="text-xs text-slate-700 pt-2 border-t border-slate-200 space-y-1.5">
+            <div className="flex justify-between"><span className="text-slate-500 font-medium">Stream:</span> <span className="font-bold text-slate-900">{student.stream || 'A'}</span></div>
+            <div className="flex justify-between"><span className="text-slate-500 font-medium">Gender:</span> <span className="font-bold text-slate-900">{student.gender === 'M' ? 'Male' : 'Female'}</span></div>
+            <div className="flex justify-between"><span className="text-slate-500 font-medium">House:</span> <span className="font-bold text-slate-900">{student.house || 'General'}</span></div>
           </div>
         </div>
 

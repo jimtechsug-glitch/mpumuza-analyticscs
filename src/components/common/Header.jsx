@@ -155,18 +155,18 @@ export default function Header({ onOpenLoginModal }) {
                     Mpumuza Analytics
                   </span>
                   {!isSuperAdmin && currentSchool && (
-                    <span className="hidden sm:inline text-xs text-slate-400 font-normal truncate max-w-[160px]">
+                    <span className="hidden sm:inline text-xs text-slate-600 font-medium truncate max-w-[160px]">
                       &bull; {currentSchool?.name}
                     </span>
                   )}
-                  <span className={`text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold truncate ${
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-bold truncate ${
                     currentSchool?.levelType === 'PRIMARY' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
                     'bg-blue-100 text-blue-800 border border-blue-300'
                   }`}>
                     {currentSchool?.levelType === 'PRIMARY' ? 'PLE' : 'UCE / UACE'}
                   </span>
                 </div>
-                <p className="text-[10px] sm:text-xs text-slate-500 font-medium italic truncate max-w-[180px] sm:max-w-xs md:max-w-md hidden sm:block">
+                <p className="text-xs text-slate-500 font-medium italic truncate max-w-[180px] sm:max-w-xs md:max-w-md hidden sm:block">
                   "{currentSchool?.motto || 'Education Performance & Analytics Platform'}"
                 </p>
               </div>
@@ -176,7 +176,7 @@ export default function Header({ onOpenLoginModal }) {
             <div className="hidden md:flex items-center space-x-3">
               
               {/* Live Offline / Online Sync Status Pill */}
-              <div className="flex items-center bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 space-x-2 text-[11px] shadow-xs">
+              <div className="flex items-center bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 space-x-2 text-xs shadow-xs">
                 {isOnline && !isOfflineMode ? (
                   <div className="flex items-center space-x-1.5 text-emerald-700 font-bold">
                     <span className="relative flex h-2 w-2">
@@ -194,7 +194,7 @@ export default function Header({ onOpenLoginModal }) {
                 )}
 
                 <span className="text-slate-300 text-xs">|</span>
-                <span className="text-slate-400 font-mono text-[10px]" title="Last sync timestamp">{lastSyncedAt}</span>
+                <span className="text-slate-400 font-mono text-xs" title="Last sync timestamp">{lastSyncedAt}</span>
 
                 <button
                   onClick={handleManualSync}
@@ -203,7 +203,7 @@ export default function Header({ onOpenLoginModal }) {
                   className="p-1 text-slate-500 hover:text-emerald-600 hover:bg-slate-200/60 rounded-lg transition-colors flex items-center space-x-1"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-emerald-600' : ''}`} />
-                  {syncFeedback && <span className="text-[10px] font-bold text-emerald-700">{syncFeedback}</span>}
+                  {syncFeedback && <span className="text-xs font-bold text-emerald-700">{syncFeedback}</span>}
                 </button>
               </div>
               
@@ -237,7 +237,7 @@ export default function Header({ onOpenLoginModal }) {
                       <span className="truncate max-w-[120px]">{currentUser.name}</span>
                       {isSuperAdmin && <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
                     </div>
-                    <div className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">
+                    <div className="text-xs text-emerald-700 font-bold uppercase tracking-wider">
                       {currentUser.role.replace('_', ' ')}
                     </div>
                   </div>
@@ -272,9 +272,9 @@ export default function Header({ onOpenLoginModal }) {
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-emerald-600' : isOnline ? 'text-emerald-600' : 'text-slate-500'}`} />
                 {syncFeedback ? (
-                  <span className="text-[10px] font-bold text-emerald-700">{syncFeedback}</span>
+                  <span className="text-xs font-bold text-emerald-700">{syncFeedback}</span>
                 ) : (
-                  <span className="text-[10px] font-bold text-slate-600">{isOnline ? 'Online' : 'Offline'}</span>
+                  <span className="text-xs font-bold text-slate-600">{isOnline ? 'Online' : 'Offline'}</span>
                 )}
               </button>
 
@@ -318,7 +318,7 @@ export default function Header({ onOpenLoginModal }) {
                   <h3 className="text-xs font-black text-slate-900 font-outfit uppercase tracking-wider truncate">
                     {currentSchool?.name || 'Mpumuza Analytics'}
                   </h3>
-                  <span className="text-[10px] text-emerald-700 font-bold block truncate">
+                  <span className="text-xs text-emerald-700 font-bold block truncate">
                     {currentSchool?.levelType === 'PRIMARY' ? 'PLE Primary' : 'UCE & UACE'} Navigation
                   </span>
                 </div>
@@ -337,10 +337,10 @@ export default function Header({ onOpenLoginModal }) {
             {currentSchool && (
               <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-2xl flex items-center justify-between">
                 <div className="min-w-0">
-                  <span className="text-[9px] text-emerald-800 font-extrabold uppercase tracking-wider block">Active School Tenant</span>
+                  <span className="text-[11px] text-emerald-800 font-extrabold uppercase tracking-wider block">Active School Tenant</span>
                   <span className="text-xs font-bold text-slate-900 truncate block">{currentSchool.name}</span>
                 </div>
-                <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0 ml-2">
+                <span className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0 ml-2">
                   {currentSchool.levelType}
                 </span>
               </div>
@@ -349,7 +349,7 @@ export default function Header({ onOpenLoginModal }) {
             {/* Tenant switcher — Super Admin ONLY */}
             {isSuperAdmin && (
               <div className="bg-emerald-50/70 border border-emerald-200 p-3 rounded-2xl space-y-1.5">
-                <span className="text-[11px] text-emerald-900 font-bold flex items-center space-x-1">
+                <span className="text-xs text-emerald-900 font-bold flex items-center space-x-1">
                   <ArrowRightLeft className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Switch School Tenant:</span>
                 </span>
@@ -378,7 +378,7 @@ export default function Header({ onOpenLoginModal }) {
                 <>
                   {/* Academic Management Group */}
                   <div className="space-y-1">
-                    <span className="text-[10px] font-black uppercase text-emerald-900 tracking-wider px-2 py-1 block font-outfit">
+                    <span className="text-xs font-black uppercase text-emerald-900 tracking-wider px-2 py-1 block font-outfit">
                       Academic Management
                     </span>
                     
@@ -410,14 +410,14 @@ export default function Header({ onOpenLoginModal }) {
                           </div>
                           <div className="flex items-center space-x-1.5">
                             {tab.badge && (
-                              <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                              <span className={`text-[11px] px-1.5 py-0.5 rounded font-bold ${
                                 isActive ? 'bg-white/25 text-white' : 'bg-purple-100 text-purple-700 border border-purple-200'
                               }`}>
                                 {tab.badge}
                               </span>
                             )}
                             {tab.count !== undefined && (
-                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                              <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
                                 isActive ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-700 border border-slate-200'
                               }`}>
                                 {tab.count}
@@ -432,7 +432,7 @@ export default function Header({ onOpenLoginModal }) {
 
                   {/* Finance & Operations Group */}
                   <div className="space-y-1 pt-2 border-t border-slate-100">
-                    <span className="text-[10px] font-black uppercase text-emerald-900 tracking-wider px-2 py-1 block font-outfit">
+                    <span className="text-xs font-black uppercase text-emerald-900 tracking-wider px-2 py-1 block font-outfit">
                       Finance &amp; Operations
                     </span>
 
@@ -464,7 +464,7 @@ export default function Header({ onOpenLoginModal }) {
                           </div>
                           <div className="flex items-center space-x-1.5">
                             {tab.badge && (
-                              <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                              <span className={`text-[11px] px-1.5 py-0.5 rounded font-bold ${
                                 isActive ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700'
                               }`}>
                                 {tab.badge}
@@ -482,7 +482,7 @@ export default function Header({ onOpenLoginModal }) {
               {/* Teacher Navigation Group */}
               {isTeacher && (
                 <div className="space-y-1">
-                  <span className="text-[10px] font-black uppercase text-sky-900 tracking-wider px-2 py-1 block font-outfit">
+                  <span className="text-xs font-black uppercase text-sky-900 tracking-wider px-2 py-1 block font-outfit">
                     Teacher Academic Portal
                   </span>
                   {[
@@ -531,7 +531,7 @@ export default function Header({ onOpenLoginModal }) {
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-slate-900 truncate">{currentUser.name}</div>
-                      <div className="text-[10px] text-emerald-700 uppercase font-black">{currentUser.role.replace('_', ' ')}</div>
+                      <div className="text-xs text-emerald-700 uppercase font-black">{currentUser.role.replace('_', ' ')}</div>
                     </div>
                   </div>
                   <button

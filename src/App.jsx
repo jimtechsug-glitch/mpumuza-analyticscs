@@ -67,14 +67,14 @@ function MainApp() {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           
           <div className="flex items-center space-x-2 text-xs flex-wrap gap-y-1">
-            <span className="text-slate-500 font-semibold text-[11px] sm:text-xs">Logged in:</span>
-            <span className="font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center space-x-1 text-[11px] sm:text-xs">
+            <span className="text-slate-500 font-semibold text-xs">Logged in:</span>
+            <span className="font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center space-x-1 text-xs">
               {activeRole === 'SUPER_ADMIN' && <ShieldCheck className="w-3.5 h-3.5 mr-1" />}
               {activeRole === 'SCHOOL_ADMIN' && <School className="w-3.5 h-3.5 mr-1" />}
               {activeRole === 'TEACHER' && <Users className="w-3.5 h-3.5 mr-1" />}
               {activeRole === 'PARENT' && <UserCheck className="w-3.5 h-3.5 mr-1" />}
               <span className="truncate max-w-[120px] sm:max-w-none">{currentUser.name || activeRole.replace('_', ' ')}</span>
-              <span className="ml-1 text-[9px] sm:text-[10px] text-emerald-700 font-bold bg-emerald-100 px-1.5 py-0.2 rounded border border-emerald-300">
+              <span className="ml-1 text-xs text-emerald-700 font-bold bg-emerald-100 px-1.5 py-0.2 rounded border border-emerald-300">
                 {activeRole.replace('_', ' ')}
               </span>
             </span>
@@ -85,7 +85,7 @@ function MainApp() {
             <div className="flex items-center space-x-1 bg-slate-100 p-0.5 sm:p-1 rounded-xl border border-slate-200 text-xs w-full sm:w-auto justify-between sm:justify-start">
               <button
                 onClick={() => setViewRoleOverride('SUPER_ADMIN')}
-                className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center space-x-1 text-[11px] sm:text-xs ${
+                className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center space-x-1 text-xs ${
                   (viewRoleOverride || 'SUPER_ADMIN') === 'SUPER_ADMIN' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white'
                 }`}
               >
@@ -95,7 +95,7 @@ function MainApp() {
 
               <button
                 onClick={() => setViewRoleOverride('SCHOOL_ADMIN')}
-                className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center space-x-1 text-[11px] sm:text-xs ${
+                className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex items-center space-x-1 text-xs ${
                   viewRoleOverride === 'SCHOOL_ADMIN' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white'
                 }`}
               >

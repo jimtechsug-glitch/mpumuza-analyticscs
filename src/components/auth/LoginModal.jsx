@@ -51,7 +51,7 @@ export default function LoginModal({ isOpen, onClose }) {
                   <School className="w-4 h-4 text-blue-600" />
                   <span>O-Level Admin</span>
                 </div>
-                <span className="text-[10px] text-slate-500">Kitende UCE Standard</span>
+                <span className="text-xs text-slate-500">Kitende UCE Standard</span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600" />
             </button>
@@ -66,7 +66,7 @@ export default function LoginModal({ isOpen, onClose }) {
                   <School className="w-4 h-4 text-emerald-600" />
                   <span>A-Level Admin</span>
                 </div>
-                <span className="text-[10px] text-slate-500">Mengo UACE Points</span>
+                <span className="text-xs text-slate-500">Mengo UACE Points</span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600" />
             </button>
@@ -81,7 +81,7 @@ export default function LoginModal({ isOpen, onClose }) {
                   <Users className="w-4 h-4 text-indigo-600" />
                   <span>Teacher Portal</span>
                 </div>
-                <span className="text-[10px] text-slate-500">Tr. Mukasa (Mark Entry)</span>
+                <span className="text-xs text-slate-500">Tr. Mukasa (Mark Entry)</span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600" />
             </button>
@@ -90,7 +90,7 @@ export default function LoginModal({ isOpen, onClose }) {
         </div>
 
         <div className="relative border-t border-slate-200 my-4 text-center">
-          <span className="bg-white px-3 text-[10px] text-slate-500 uppercase font-bold absolute -top-2 left-1/2 -translate-x-1/2">
+          <span className="bg-white px-3 text-xs text-slate-500 uppercase font-bold absolute -top-2 left-1/2 -translate-x-1/2">
             OR ENTER CUSTOM CREDENTIALS
           </span>
         </div>
