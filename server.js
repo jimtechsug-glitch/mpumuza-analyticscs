@@ -33,14 +33,20 @@ app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 // ─────────────────────────────────────────────────────────────────────────────
 // MongoDB Connection Management
 // ─────────────────────────────────────────────────────────────────────────────
-const MONGODB_URI = process.env.MONGODB_URI || process.env.MONGO_URI || '';
-const DB_NAME = process.env.MONGODB_DB_NAME || 'mpumuza_analytics';
+const MONGODB_URI = (process.env.MONGODB_URI || process.env.MONGO_URI || '').trim();
+const DB_NAME = (process.env.MONGODB_DB_NAME || 'mpumuza_analytics').trim();
+const ALLOW_MEMORY_FALLBACK = process.env.ALLOW_MEMORY_FALLBACK === 'true';
+const REQUIRE_MONGODB = !ALLOW_MEMORY_FALLBACK && (process.env.NODE_ENV === 'production' || Boolean(MONGODB_URI));
 
 let mongoClient = null;
 let db = null;
 let isMongoConnected = false;
+let lastMongoError = null;
+let connectPromise = null;
+let lastConnectAttemptAt = 0;
+const RECONNECT_COOLDOWN_MS = 10000;
 
-// In-memory fallback dataset (used if MongoDB URI is not provided or unreachable)
+// In-memory fallback dataset (only used in local development when MongoDB is not configured)
 let memoryStore = {
   schools: [...INITIAL_SCHOOLS],
   users: [INITIAL_SUPER_ADMIN, ...INITIAL_USERS],
@@ -52,58 +58,103 @@ let memoryStore = {
   sms_logs: [...INITIAL_SMS_LOGS]
 };
 
-async function connectToMongo() {
-  if (!MONGODB_URI) {
-    console.log('[MongoDB] No MONGODB_URI provided. Running in high-performance memory fallback mode.');
-    return;
-  }
+async function seedDatabaseIfEmpty(database) {
+  const [schoolsCount, usersCount] = await Promise.all([
+    database.collection('schools').countDocuments(),
+    database.collection('users').countDocuments(),
+  ]);
 
-  try {
-    console.log('[MongoDB] Connecting to MongoDB Atlas...');
-    mongoClient = new MongoClient(MONGODB_URI, {
-      connectTimeoutMS: 10000,
-      socketTimeoutMS: 45000,
-    });
-    await mongoClient.connect();
-    db = mongoClient.db(DB_NAME);
-    isMongoConnected = true;
-    console.log(`[MongoDB] ✓ Successfully connected to MongoDB database: "${DB_NAME}"`);
-
-    // Ensure indexes for fast lookups & uniqueness
-    await db.collection('schools').createIndex({ id: 1 }, { unique: true });
-    await db.collection('users').createIndex({ id: 1 }, { unique: true });
-    await db.collection('users').createIndex({ email: 1 });
-    await db.collection('classes').createIndex({ id: 1 }, { unique: true });
-    await db.collection('subjects').createIndex({ id: 1 }, { unique: true });
-    await db.collection('students').createIndex({ id: 1 }, { unique: true });
-    await db.collection('students').createIndex({ schoolId: 1 });
-    await db.collection('students').createIndex({ lin: 1 });
-    await db.collection('marks').createIndex({ studentId: 1, subjectId: 1 }, { unique: true });
-    await db.collection('audit_logs').createIndex({ timestamp: -1 });
-    await db.collection('sms_logs').createIndex({ timestamp: -1 });
-
-    // Seed if empty
-    const schoolsCount = await db.collection('schools').countDocuments();
-    if (schoolsCount === 0) {
-      console.log('[MongoDB] First-time setup detected. Seeding initial UNEB datasets...');
-      await db.collection('schools').insertMany(INITIAL_SCHOOLS);
-      await db.collection('users').insertMany([INITIAL_SUPER_ADMIN, ...INITIAL_USERS]);
-      await db.collection('classes').insertMany(INITIAL_CLASSES);
-      await db.collection('subjects').insertMany(INITIAL_SUBJECTS);
-      await db.collection('students').insertMany(INITIAL_STUDENTS);
-      await db.collection('marks').insertMany(INITIAL_MARKS);
-      await db.collection('audit_logs').insertMany(INITIAL_AUDIT_LOGS);
-      await db.collection('sms_logs').insertMany(INITIAL_SMS_LOGS);
-      console.log('[MongoDB] ✓ Initial data seeded successfully.');
-    }
-  } catch (err) {
-    isMongoConnected = false;
-    console.warn('[MongoDB] Connection warning:', err.message);
-    console.log('[MongoDB] Falling back to memory mode for uninterrupted service.');
+  if (schoolsCount === 0 && usersCount === 0) {
+    console.log('[MongoDB] First-time setup detected. Seeding initial UNEB datasets...');
+    await database.collection('schools').insertMany(INITIAL_SCHOOLS);
+    await database.collection('users').insertMany([INITIAL_SUPER_ADMIN, ...INITIAL_USERS]);
+    await database.collection('classes').insertMany(INITIAL_CLASSES);
+    await database.collection('subjects').insertMany(INITIAL_SUBJECTS);
+    await database.collection('students').insertMany(INITIAL_STUDENTS);
+    await database.collection('marks').insertMany(INITIAL_MARKS);
+    await database.collection('audit_logs').insertMany(INITIAL_AUDIT_LOGS);
+    await database.collection('sms_logs').insertMany(INITIAL_SMS_LOGS);
+    console.log('[MongoDB] ✓ Initial data seeded successfully.');
   }
 }
 
-connectToMongo();
+async function connectToMongo() {
+  if (isMongoConnected && db) return true;
+  if (connectPromise) return connectPromise;
+
+  if (!MONGODB_URI) {
+    lastMongoError = 'MONGODB_URI environment variable is not set.';
+    if (REQUIRE_MONGODB) {
+      console.error(`[MongoDB] ERROR: ${lastMongoError} Data persistence is disabled until MONGODB_URI is configured.`);
+    } else {
+      console.log('[MongoDB] No MONGODB_URI provided. Running in local memory fallback mode.');
+    }
+    return false;
+  }
+
+  lastConnectAttemptAt = Date.now();
+  connectPromise = (async () => {
+    let client = null;
+    try {
+      console.log('[MongoDB] Connecting to MongoDB...');
+      client = new MongoClient(MONGODB_URI, {
+        connectTimeoutMS: 10000,
+        serverSelectionTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+      });
+      await client.connect();
+      const database = client.db(DB_NAME);
+      await database.command({ ping: 1 });
+
+      // Ensure indexes for fast lookups & uniqueness
+      await database.collection('schools').createIndex({ id: 1 }, { unique: true });
+      await database.collection('users').createIndex({ id: 1 }, { unique: true });
+      await database.collection('users').createIndex({ email: 1 });
+      await database.collection('classes').createIndex({ id: 1 }, { unique: true });
+      await database.collection('subjects').createIndex({ id: 1 }, { unique: true });
+      await database.collection('students').createIndex({ id: 1 }, { unique: true });
+      await database.collection('students').createIndex({ schoolId: 1 });
+      await database.collection('students').createIndex({ lin: 1 });
+      await database.collection('marks').createIndex({ studentId: 1, subjectId: 1 }, { unique: true });
+      await database.collection('audit_logs').createIndex({ timestamp: -1 });
+      await database.collection('sms_logs').createIndex({ timestamp: -1 });
+
+      await seedDatabaseIfEmpty(database);
+
+      mongoClient = client;
+      db = database;
+      isMongoConnected = true;
+      lastMongoError = null;
+      console.log(`[MongoDB] ✓ Successfully connected to MongoDB database: "${DB_NAME}"`);
+      return true;
+    } catch (err) {
+      isMongoConnected = false;
+      db = null;
+      lastMongoError = err.message;
+      if (client) {
+        await client.close().catch(() => {});
+      }
+      console.error('[MongoDB] Connection error:', err.message);
+      if (!REQUIRE_MONGODB) {
+        console.log('[MongoDB] Falling back to local memory mode.');
+      }
+      return false;
+    } finally {
+      connectPromise = null;
+    }
+  })();
+
+  return connectPromise;
+}
+
+async function ensureMongoConnected() {
+  if (isMongoConnected && db) return true;
+  if (!MONGODB_URI) return false;
+  if (Date.now() - lastConnectAttemptAt < RECONNECT_COOLDOWN_MS && !connectPromise) {
+    return false;
+  }
+  return connectToMongo();
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // REST API Endpoints
@@ -112,19 +163,37 @@ connectToMongo();
 // Healthcheck & System Status
 app.get('/healthz', (req, res) => {
   res.status(200).json({
-    status: 'OK',
+    status: isMongoConnected || !REQUIRE_MONGODB ? 'OK' : 'DEGRADED',
     timestamp: new Date().toISOString(),
-    database: isMongoConnected ? 'MongoDB' : 'Memory_Fallback',
-    connected: isMongoConnected
+    database: isMongoConnected ? 'MongoDB' : (REQUIRE_MONGODB ? 'Disconnected' : 'Memory_Fallback'),
+    connected: isMongoConnected,
+    error: lastMongoError
   });
 });
 
-app.get('/api/status', (req, res) => {
+app.get('/api/status', async (req, res) => {
+  await ensureMongoConnected();
   res.json({
-    database: isMongoConnected ? 'MongoDB' : 'Memory_Fallback',
+    database: isMongoConnected ? 'MongoDB' : (REQUIRE_MONGODB ? 'Disconnected' : 'Memory_Fallback'),
     connected: isMongoConnected,
-    hasMongoUri: Boolean(MONGODB_URI)
+    hasMongoUri: Boolean(MONGODB_URI),
+    dbName: DB_NAME,
+    requireMongo: REQUIRE_MONGODB,
+    error: lastMongoError
   });
+});
+
+// Reject data API calls instead of silently reading/writing ephemeral memory in production
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/status') return next();
+  await ensureMongoConnected();
+  if (REQUIRE_MONGODB && (!isMongoConnected || !db)) {
+    return res.status(503).json({
+      error: 'MongoDB is not connected. Refusing ephemeral memory fallback to prevent data loss.',
+      detail: lastMongoError
+    });
+  }
+  next();
 });
 
 // 1. Schools CRUD
@@ -579,6 +648,11 @@ app.use((req, res) => {
   res.sendFile(path.join(distPath, 'index.html'));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Mpumuza Analytics server running on port ${PORT}`);
-});
+async function startServer() {
+  await connectToMongo();
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Mpumuza Analytics server running on port ${PORT}`);
+  });
+}
+
+startServer();
