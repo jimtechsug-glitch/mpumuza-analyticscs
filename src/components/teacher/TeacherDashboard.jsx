@@ -595,21 +595,21 @@ export default function TeacherDashboard() {
       )}
 
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-sky-600 via-sky-700 to-indigo-800 p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-sky-600 via-sky-700 to-indigo-800 p-6 sm:p-9 lg:p-10 rounded-3xl text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div>
-            <div className="flex items-center space-x-3 mb-2">
-              <span className="p-2.5 bg-white/20 rounded-2xl text-white backdrop-blur-sm shadow-inner shrink-0">
-                <BookOpen className="w-6 h-6 sm:w-7 sm:h-7" />
+            <div className="flex items-center space-x-3.5 mb-2.5">
+              <span className="p-3 bg-white/20 rounded-2xl text-white backdrop-blur-sm shadow-inner shrink-0">
+                <BookOpen className="w-7 h-7 sm:w-8 sm:h-8" />
               </span>
               <div>
-                <span className="text-xs uppercase tracking-widest text-sky-200 font-bold block">Teacher Academic Portal</span>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white font-outfit leading-tight">
+                <span className="text-xs sm:text-sm uppercase tracking-widest text-sky-200 font-bold block">Teacher Academic Portal</span>
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-outfit leading-tight">
                   {currentUser?.name || 'Subject Teacher'} &mdash; {currentSchool?.name}
                 </h1>
               </div>
             </div>
-            <p className="text-sky-100 text-xs sm:text-sm max-w-xl font-medium mt-1">
+            <p className="text-sky-100 text-sm sm:text-base max-w-2xl font-medium mt-1.5 leading-relaxed">
               Enter BOT, MOT, and EOT scores. Dynamic UNEB grading engines calculate weighted percentages and grades in real-time.
             </p>
           </div>
@@ -617,9 +617,9 @@ export default function TeacherDashboard() {
           {/* Quick Save Action Button */}
           <button
             onClick={handleSaveAll}
-            className="bg-slate-900 hover:bg-slate-950 text-white font-bold px-6 py-3 rounded-2xl shadow-xl transition-all flex items-center space-x-2 shrink-0 text-xs sm:text-sm border border-slate-800 hover:scale-105 active:scale-95"
+            className="bg-slate-900 hover:bg-slate-950 text-white font-bold px-6 py-3.5 sm:px-7 sm:py-4 rounded-2xl shadow-xl transition-all flex items-center space-x-2.5 shrink-0 text-sm sm:text-base border border-slate-800 hover:scale-105 active:scale-95"
           >
-            <Save className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400" />
+            <Save className="w-5 h-5 text-sky-400" />
             <span>Save Marks &amp; Comments</span>
           </button>
         </div>
@@ -712,10 +712,10 @@ export default function TeacherDashboard() {
             </div>
 
             <div>
-              <div className="text-sm font-bold text-white font-outfit">
+              <div className="text-base font-bold text-white font-outfit">
                 {activeSubject ? `[${activeSubject.code}] ${activeSubject.name}` : 'Select Subject'}
               </div>
-              <div className="text-xs text-slate-400 mt-0.5">
+              <div className="text-xs text-slate-300 mt-0.5">
                 {currentClass?.name} &bull; Stream {selectedStream}
               </div>
             </div>

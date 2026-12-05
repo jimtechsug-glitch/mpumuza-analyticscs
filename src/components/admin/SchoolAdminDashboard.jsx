@@ -532,10 +532,10 @@ _Powered by Mpumuza Analytics Platform_`;
     <div className="space-y-8 text-left">
       
       {/* School Admin Header Banner */}
-      <div className="bg-gradient-to-r from-sky-500 via-sky-600 to-blue-600 p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-sky-500 via-sky-600 to-blue-600 p-6 sm:p-9 lg:p-10 rounded-3xl text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
-          <div className="flex items-center space-x-4">
-            <div className="h-16 w-16 rounded-2xl bg-white p-1 border border-white/30 overflow-hidden shrink-0 shadow-md">
+          <div className="flex items-center space-x-4 sm:space-x-5">
+            <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-white p-1.5 border border-white/30 overflow-hidden shrink-0 shadow-md">
               <img
                 src={currentSchool?.badgeUrl}
                 alt="Badge"
@@ -544,15 +544,15 @@ _Powered by Mpumuza Analytics Platform_`;
               />
             </div>
             <div>
-              <div className="flex items-center space-x-3 mb-1">
-                <h1 className="text-3xl font-extrabold text-white font-outfit">
+              <div className="flex items-center flex-wrap gap-2.5 mb-1.5">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-outfit leading-tight">
                   {currentSchool?.name}
                 </h1>
-                <span className="bg-white/20 text-white border border-white/30 text-xs px-3 py-1 rounded-full font-bold backdrop-blur-sm">
+                <span className="bg-white/20 text-white border border-white/30 text-xs sm:text-sm px-3.5 py-1 rounded-full font-bold backdrop-blur-sm">
                   {currentSchool?.levelType === 'PRIMARY' ? 'Primary School' : 'Secondary School (O & A Level)'}
                 </span>
               </div>
-              <p className="text-emerald-100 text-sm font-medium">
+              <p className="text-sky-100 text-sm sm:text-base font-medium leading-relaxed max-w-3xl">
                 Manage student rosters, DOS template settings, fees clearance locks, SMS result broadcasts, and batch report cards.
               </p>
             </div>
@@ -561,17 +561,17 @@ _Powered by Mpumuza Analytics Platform_`;
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => setIsStudentModalOpen(true)}
-              className="px-4 py-2.5 bg-white text-slate-900 hover:bg-slate-100 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 shadow-sm"
+              className="px-5 py-3 bg-white text-slate-900 hover:bg-slate-100 rounded-xl text-sm font-bold transition-all flex items-center space-x-2 shadow-sm"
             >
-              <UserPlus className="w-4 h-4 text-emerald-700" />
+              <UserPlus className="w-5 h-5 text-emerald-700" />
               <span>Add Student</span>
             </button>
 
             <button
               onClick={() => setIsBatchReportModalOpen(true)}
-              className="bg-slate-900 hover:bg-slate-950 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md transition-all flex items-center space-x-2 border border-slate-800"
+              className="bg-slate-900 hover:bg-slate-950 text-white font-bold px-5 py-3 rounded-xl text-sm shadow-md transition-all flex items-center space-x-2 border border-slate-800"
             >
-              <Printer className="w-4 h-4 text-emerald-400" />
+              <Printer className="w-5 h-5 text-emerald-400" />
               <span>One-Click Batch PDF Reports</span>
             </button>
           </div>
@@ -579,43 +579,43 @@ _Powered by Mpumuza Analytics Platform_`;
       </div>
 
       {/* Metrics Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs text-slate-500 font-bold uppercase">Enrolled Students</span>
-            <div className="text-2xl font-extrabold text-slate-900 font-outfit mt-1">{schoolStudents.length}</div>
+            <span className="text-xs sm:text-sm text-slate-600 font-bold uppercase">Enrolled Students</span>
+            <div className="text-3xl font-extrabold text-slate-900 font-outfit mt-1">{schoolStudents.length}</div>
           </div>
-          <div className="p-3 bg-emerald-50 rounded-xl text-emerald-700 border border-emerald-200">
+          <div className="p-3.5 bg-emerald-50 rounded-xl text-emerald-700 border border-emerald-200">
             <GraduationCap className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs text-slate-500 font-bold uppercase">Registered Teachers</span>
-            <div className="text-2xl font-extrabold text-slate-900 font-outfit mt-1">{schoolTeachers.length}</div>
+            <span className="text-xs sm:text-sm text-slate-600 font-bold uppercase">Registered Teachers</span>
+            <div className="text-3xl font-extrabold text-slate-900 font-outfit mt-1">{schoolTeachers.length}</div>
           </div>
-          <div className="p-3 bg-blue-50 rounded-xl text-blue-600 border border-blue-200">
+          <div className="p-3.5 bg-blue-50 rounded-xl text-blue-600 border border-blue-200">
             <Users className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs text-slate-500 font-bold uppercase">Active Subjects</span>
-            <div className="text-2xl font-extrabold text-slate-900 font-outfit mt-1">{schoolSubjects.length}</div>
+            <span className="text-xs sm:text-sm text-slate-600 font-bold uppercase">Active Subjects</span>
+            <div className="text-3xl font-extrabold text-slate-900 font-outfit mt-1">{schoolSubjects.length}</div>
           </div>
-          <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600 border border-indigo-200">
+          <div className="p-3.5 bg-indigo-50 rounded-xl text-indigo-600 border border-indigo-200">
             <BookOpen className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs text-slate-500 font-bold uppercase">Classes & Streams</span>
-            <div className="text-2xl font-extrabold text-slate-900 font-outfit mt-1">{schoolClasses.length}</div>
+            <span className="text-xs sm:text-sm text-slate-600 font-bold uppercase">Classes & Streams</span>
+            <div className="text-3xl font-extrabold text-slate-900 font-outfit mt-1">{schoolClasses.length}</div>
           </div>
-          <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-200">
+          <div className="p-3.5 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-200">
             <Layers className="w-6 h-6" />
           </div>
         </div>

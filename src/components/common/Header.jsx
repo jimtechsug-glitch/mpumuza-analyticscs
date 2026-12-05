@@ -114,7 +114,7 @@ export default function Header({ onOpenLoginModal }) {
   return (
     <>
       <header className="navbar-custom bg-white/95 backdrop-blur-md text-slate-900 border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="w-full md:w-[92%] lg:w-[88%] xl:w-[85%] max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
             
             {/* Top-Left: Mobile Sidebar Trigger + Logo & School Branding */}
@@ -151,22 +151,22 @@ export default function Header({ onOpenLoginModal }) {
               
               <div className="min-w-0">
                 <div className="flex items-center space-x-1.5 sm:space-x-2 flex-wrap">
-                  <span className="font-extrabold text-sm sm:text-lg lg:text-xl tracking-tight text-slate-900 font-outfit truncate max-w-[130px] sm:max-w-[240px] md:max-w-none">
+                  <span className="font-extrabold text-base sm:text-xl lg:text-2xl tracking-tight text-slate-900 font-outfit truncate max-w-[160px] sm:max-w-[280px] md:max-w-none">
                     Mpumuza Analytics
                   </span>
                   {!isSuperAdmin && currentSchool && (
-                    <span className="hidden sm:inline text-xs text-slate-600 font-medium truncate max-w-[160px]">
+                    <span className="hidden sm:inline text-sm text-slate-600 font-medium truncate max-w-[200px]">
                       &bull; {currentSchool?.name}
                     </span>
                   )}
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-bold truncate ${
+                  <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold truncate ${
                     currentSchool?.levelType === 'PRIMARY' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
                     'bg-blue-100 text-blue-800 border border-blue-300'
                   }`}>
                     {currentSchool?.levelType === 'PRIMARY' ? 'PLE' : 'UCE / UACE'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-medium italic truncate max-w-[180px] sm:max-w-xs md:max-w-md hidden sm:block">
+                <p className="text-xs sm:text-sm text-slate-500 font-medium italic truncate max-w-[200px] sm:max-w-sm md:max-w-lg hidden sm:block">
                   "{currentSchool?.motto || 'Education Performance & Analytics Platform'}"
                 </p>
               </div>

@@ -365,93 +365,93 @@ export default function SuperAdminDashboard() {
       )}
       
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-sky-600 via-sky-700 to-indigo-800 p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-sky-600 via-sky-700 to-indigo-800 p-6 sm:p-9 lg:p-10 rounded-3xl text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
           <div>
-            <div className="flex items-center space-x-3 mb-2">
-              <span className="p-2.5 bg-white/20 rounded-2xl text-white backdrop-blur-sm shadow-inner shrink-0">
-                <ShieldCheck className="w-6 h-6 sm:w-7 sm:h-7" />
+            <div className="flex items-center space-x-3.5 mb-2.5">
+              <span className="p-3 bg-white/20 rounded-2xl text-white backdrop-blur-sm shadow-inner shrink-0">
+                <ShieldCheck className="w-7 h-7 sm:w-8 sm:h-8" />
               </span>
               <div>
-                <span className="text-xs uppercase tracking-widest text-sky-200 font-bold block">Super Administrator</span>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white font-outfit leading-tight">
+                <span className="text-xs sm:text-sm uppercase tracking-widest text-sky-200 font-bold block">Super Administrator</span>
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-outfit leading-tight">
                   Mpumuza Analytics Platform Control
                 </h1>
               </div>
             </div>
-            <p className="text-sky-100 text-xs sm:text-sm max-w-2xl font-medium mt-1">
+            <p className="text-sky-100 text-sm sm:text-base max-w-3xl font-medium mt-1.5 leading-relaxed">
               Configure multi-tenant school platforms, manage and edit institution profiles, block/unblock tenant access, configure UNEB grading metrics, and audit system security.
             </p>
           </div>
 
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="bg-slate-900 hover:bg-slate-950 text-white font-bold px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl shadow-xl transition-all flex items-center space-x-2 shrink-0 border border-slate-800 hover:scale-105 active:scale-95 text-xs sm:text-sm"
+            className="bg-slate-900 hover:bg-slate-950 text-white font-bold px-6 py-3.5 sm:px-7 sm:py-4 rounded-2xl shadow-xl transition-all flex items-center space-x-2.5 shrink-0 border border-slate-800 hover:scale-105 active:scale-95 text-sm sm:text-base"
           >
-            <Plus className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400" />
+            <Plus className="w-5 h-5 text-sky-400" />
             <span>Create New School Platform</span>
           </button>
         </div>
       </div>
 
       {/* Global Analytics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         
-        <div className="bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total School Platforms</span>
-            <div className="p-2.5 sm:p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-200">
-              <School className="w-5 h-5 sm:w-6 sm:h-6" />
+            <span className="text-xs sm:text-sm font-bold text-slate-600 uppercase tracking-wider">Total School Platforms</span>
+            <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-200">
+              <School className="w-6 h-6" />
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit">{schools.length}</div>
-          <div className="text-xs text-slate-600 font-semibold mt-2 flex items-center justify-between">
+          <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-outfit">{schools.length}</div>
+          <div className="text-xs sm:text-sm text-slate-600 font-semibold mt-2.5 flex items-center justify-between">
             <span className="text-emerald-600 font-bold">{schools.filter(s => s.active).length} Active</span>
             <span className="text-rose-600 font-bold">{schools.filter(s => !s.active).length} Blocked</span>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Enrolled Students</span>
-            <div className="p-2.5 sm:p-3 bg-blue-50 rounded-xl text-blue-600 border border-blue-200">
-              <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
+            <span className="text-xs sm:text-sm font-bold text-slate-600 uppercase tracking-wider">Total Enrolled Students</span>
+            <div className="p-3 bg-blue-50 rounded-xl text-blue-600 border border-blue-200">
+              <GraduationCap className="w-6 h-6" />
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit">{students.length}</div>
-          <div className="text-xs text-slate-500 mt-2 font-medium">Across all levels &amp; streams</div>
+          <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-outfit">{students.length}</div>
+          <div className="text-xs sm:text-sm text-slate-600 mt-2.5 font-medium">Across all levels &amp; streams</div>
         </div>
 
-        <div className="bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Platform Billing Revenue</span>
-            <div className="p-2.5 sm:p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-200">
-              <DollarSign className="w-5 h-5 sm:w-6 sm:h-6" />
+            <span className="text-xs sm:text-sm font-bold text-slate-600 uppercase tracking-wider">Platform Billing Revenue</span>
+            <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-200">
+              <DollarSign className="w-6 h-6" />
             </div>
           </div>
-          <div className="text-xl sm:text-2xl font-extrabold text-slate-900 font-outfit">UGX {totalPlatformRevenueUGX.toLocaleString()}</div>
-          <div className="text-xs text-emerald-700 font-semibold mt-2">@ 1,500 UGX / active student / term</div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit">UGX {totalPlatformRevenueUGX.toLocaleString()}</div>
+          <div className="text-xs sm:text-sm text-emerald-700 font-semibold mt-2.5">@ 1,500 UGX / active student / term</div>
         </div>
 
-        <div className="bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">MongoDB Database</span>
-            <div className="p-2.5 sm:p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-200">
-              <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
+            <span className="text-xs sm:text-sm font-bold text-slate-600 uppercase tracking-wider">MongoDB Database</span>
+            <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-200">
+              <CheckCircle2 className="w-6 h-6" />
             </div>
           </div>
-          <div className="text-lg sm:text-xl font-bold text-emerald-700 font-outfit">MongoDB Atlas Connected</div>
-          <div className="text-xs text-slate-500 mt-2 font-medium">Multi-tenant Document Cloud DB</div>
+          <div className="text-xl sm:text-2xl font-bold text-emerald-700 font-outfit">MongoDB Atlas Connected</div>
+          <div className="text-xs sm:text-sm text-slate-600 mt-2.5 font-medium">Multi-tenant Document Cloud DB</div>
         </div>
 
       </div>
 
       {/* School Platforms Directory */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-6">
+      <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-outfit">Registered School Platforms ({displayedSchools.length})</h2>
-            <p className="text-xs text-slate-500">Manage, edit details, and configure access permissions or block tenant portals.</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-outfit">Registered School Platforms ({displayedSchools.length})</h2>
+            <p className="text-sm text-slate-600 mt-0.5">Manage, edit details, and configure access permissions or block tenant portals.</p>
           </div>
 
           <div className="flex items-center space-x-2">
