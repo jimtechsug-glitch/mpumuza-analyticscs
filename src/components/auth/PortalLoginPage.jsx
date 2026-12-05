@@ -78,12 +78,12 @@ export default function PortalLoginPage({ onBackToHome }) {
       </div>
 
       {/* Top Header Bar */}
-      <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur-md py-3.5 px-4 sm:px-8 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+      <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur-md py-4 px-4 sm:px-8 sticky top-0 z-30 shadow-xs">
+        <div className="w-full md:w-[82%] max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <button
               onClick={onBackToHome}
-              className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-200 transition-all flex items-center space-x-1.5 text-xs font-semibold"
+              className="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-200 transition-all flex items-center space-x-2 text-sm font-semibold"
             >
               <ArrowLeft className="w-4 h-4 text-emerald-600" />
               <span className="hidden sm:inline">Back to Showcase</span>
@@ -92,13 +92,13 @@ export default function PortalLoginPage({ onBackToHome }) {
             <img
               src="/mpumuza-logo.jpg"
               alt="Mpumuza Analytics - School Report Management System"
-              className="h-9 sm:h-11 w-auto object-contain rounded-xl shadow-xs"
+              className="h-10 sm:h-12 w-auto object-contain rounded-xl shadow-xs"
             />
           </div>
 
           <div className="flex items-center space-x-2">
-            <span className="inline-flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-3 py-1 rounded-full font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center space-x-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm px-3.5 py-1.5 rounded-full font-bold">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Portal Online</span>
             </span>
           </div>
@@ -106,176 +106,176 @@ export default function PortalLoginPage({ onBackToHome }) {
       </header>
 
       {/* Main Standout Sign-In Container */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 relative z-10">
-        <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-xl text-left space-y-6">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 relative z-10">
+        <div className="w-full md:w-[80%] lg:w-[75%] xl:w-[72%] max-w-6xl bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 lg:p-14 shadow-xl text-left space-y-8">
           
           {/* Header Title Section */}
-          <div className="text-center space-y-2 pb-2">
-            <div className="inline-flex items-center space-x-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-3.5 py-1 rounded-full font-bold mb-1">
-              <KeyRound className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="text-center space-y-3 pb-2">
+            <div className="inline-flex items-center space-x-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm px-4 py-1.5 rounded-full font-bold mb-1">
+              <KeyRound className="w-4 h-4 text-emerald-600" />
               <span>Unified Authentication Portal</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold font-outfit text-slate-900 tracking-tight">
+            <h1 className="text-3xl sm:text-5xl font-extrabold font-outfit text-slate-900 tracking-tight">
               Sign In to Your Portal
             </h1>
-            <p className="text-slate-500 text-xs sm:text-sm max-w-md mx-auto">
+            <p className="text-slate-600 text-sm sm:text-base lg:text-lg max-w-2xl mx-auto leading-relaxed">
               Select your user role or enter assigned credentials to access Uganda's standard PLE, UCE &amp; UACE school management engine.
             </p>
           </div>
 
           {/* Standout Role Selector Tabs */}
-          <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs font-bold">
+          <div className="grid grid-cols-3 gap-2 bg-slate-100 p-2 rounded-2xl border border-slate-200 text-sm sm:text-base font-bold">
             <button
               type="button"
               onClick={() => { setActiveTab('quick'); setError(null); }}
-              className={`py-2.5 px-2 rounded-xl transition-all flex items-center justify-center space-x-1.5 ${
+              className={`py-3 sm:py-3.5 px-3 sm:px-4 rounded-xl transition-all flex items-center justify-center space-x-2 ${
                 activeTab === 'quick'
                   ? 'bg-gradient-to-r from-emerald-600 to-green-700 text-white font-black shadow-md'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               <span className="truncate">1-Click Demo</span>
             </button>
 
             <button
               type="button"
               onClick={() => { setActiveTab('staff'); setError(null); }}
-              className={`py-2.5 px-2 rounded-xl transition-all flex items-center justify-center space-x-1.5 ${
+              className={`py-3 sm:py-3.5 px-3 sm:px-4 rounded-xl transition-all flex items-center justify-center space-x-2 ${
                 activeTab === 'staff'
                   ? 'bg-gradient-to-r from-emerald-600 to-green-700 text-white font-black shadow-md'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60'
               }`}
             >
-              <Users className="w-3.5 h-3.5 shrink-0" />
+              <Users className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               <span className="truncate">Staff Login</span>
             </button>
 
             <button
               type="button"
               onClick={() => { setActiveTab('parent'); setError(null); }}
-              className={`py-2.5 px-2 rounded-xl transition-all flex items-center justify-center space-x-1.5 ${
+              className={`py-3 sm:py-3.5 px-3 sm:px-4 rounded-xl transition-all flex items-center justify-center space-x-2 ${
                 activeTab === 'parent'
                   ? 'bg-gradient-to-r from-emerald-600 to-green-700 text-white font-black shadow-md'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60'
               }`}
             >
-              <UserCheck className="w-3.5 h-3.5 shrink-0" />
+              <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               <span className="truncate">Parent Portal</span>
             </button>
           </div>
 
           {/* Error Alert */}
           {error && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs font-semibold flex items-center space-x-2">
-              <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+            <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-sm font-semibold flex items-center space-x-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* TAB 1: 1-Click Quick Demo Launcher */}
           {activeTab === 'quick' && (
-            <div className="space-y-3 pt-1">
-              <span className="text-xs font-extrabold uppercase text-emerald-800 tracking-wider block">
+            <div className="space-y-4 pt-1">
+              <span className="text-sm font-extrabold uppercase text-emerald-800 tracking-wider block">
                 Select an Instant Role to Launch:
               </span>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                 
                 {/* 1. Secondary School Admin (Kitende) */}
                 <button
                   type="button"
                   onClick={() => handleQuickLogin('admin.kitende@uneb.go.ug', 'admin123')}
-                  className="p-3.5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
+                  className="p-4 sm:p-5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2 text-xs">
-                      <School className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="min-w-0 pr-3">
+                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2.5 text-sm sm:text-base">
+                      <School className="w-5 h-5 text-emerald-600 shrink-0" />
                       <span className="truncate">Secondary Admin (O &amp; A Level)</span>
                     </div>
-                    <span className="text-xs text-slate-500 block truncate mt-0.5">St. Mary's College Kitende</span>
+                    <span className="text-sm text-slate-600 block truncate mt-1">St. Mary's College Kitende</span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
 
                 {/* 2. Primary School Admin (Kampala Parents) */}
                 <button
                   type="button"
                   onClick={() => handleQuickLogin('admin.kps@uneb.go.ug', 'admin123')}
-                  className="p-3.5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
+                  className="p-4 sm:p-5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2 text-xs">
-                      <Building2 className="w-4 h-4 text-teal-600 shrink-0" />
+                  <div className="min-w-0 pr-3">
+                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2.5 text-sm sm:text-base">
+                      <Building2 className="w-5 h-5 text-teal-600 shrink-0" />
                       <span className="truncate">Primary Admin (PLE)</span>
                     </div>
-                    <span className="text-xs text-slate-500 block truncate mt-0.5">Kampala Parents Primary School</span>
+                    <span className="text-sm text-slate-600 block truncate mt-1">Kampala Parents Primary School</span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
 
                 {/* 3. Secondary School Admin (Mengo SS) */}
                 <button
                   type="button"
                   onClick={() => handleQuickLogin('admin.mengo@uneb.go.ug', 'admin123')}
-                  className="p-3.5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
+                  className="p-4 sm:p-5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2 text-xs">
-                      <School className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <div className="min-w-0 pr-3">
+                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2.5 text-sm sm:text-base">
+                      <School className="w-5 h-5 text-indigo-600 shrink-0" />
                       <span className="truncate">Mengo SS Admin</span>
                     </div>
-                    <span className="text-xs text-slate-500 block truncate mt-0.5">Mengo Senior School (UACE)</span>
+                    <span className="text-sm text-slate-600 block truncate mt-1">Mengo Senior School (UACE)</span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
 
                 {/* 4. Teacher Subject Portal */}
                 <button
                   type="button"
                   onClick={() => handleQuickLogin('tr.mukasa@kitende.edu.ug', 'teacher123')}
-                  className="p-3.5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
+                  className="p-4 sm:p-5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2 text-xs">
-                      <BookOpen className="w-4 h-4 text-green-600 shrink-0" />
+                  <div className="min-w-0 pr-3">
+                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2.5 text-sm sm:text-base">
+                      <BookOpen className="w-5 h-5 text-green-600 shrink-0" />
                       <span className="truncate">Teacher Marks Portal</span>
                     </div>
-                    <span className="text-xs text-slate-500 block truncate mt-0.5">Tr. Mukasa (Physics &amp; Math)</span>
+                    <span className="text-sm text-slate-600 block truncate mt-1">Tr. Mukasa (Physics &amp; Math)</span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
 
                 {/* 5. Parent Learner Portal (Secondary) */}
                 <button
                   type="button"
                   onClick={() => handleQuickParent('LIN-2026-S01', '1234')}
-                  className="p-3.5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
+                  className="p-4 sm:p-5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2 text-xs">
-                      <UserCheck className="w-4 h-4 text-teal-600 shrink-0" />
+                  <div className="min-w-0 pr-3">
+                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2.5 text-sm sm:text-base">
+                      <UserCheck className="w-5 h-5 text-teal-600 shrink-0" />
                       <span className="truncate">Parent Portal (Secondary)</span>
                     </div>
-                    <span className="text-xs text-slate-500 block truncate mt-0.5">Mugisha Ivan (Kitende)</span>
+                    <span className="text-sm text-slate-600 block truncate mt-1">Mugisha Ivan (Kitende)</span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
 
                 {/* 6. Parent Learner Portal (Primary) */}
                 <button
                   type="button"
                   onClick={() => handleQuickParent('LIN-2026-P01', '1234')}
-                  className="p-3.5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
+                  className="p-4 sm:p-5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
                 >
-                  <div className="min-w-0 pr-2">
-                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2 text-xs">
-                      <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="min-w-0 pr-3">
+                    <div className="font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-2.5 text-sm sm:text-base">
+                      <UserCheck className="w-5 h-5 text-emerald-600 shrink-0" />
                       <span className="truncate">Parent Portal (Primary)</span>
                     </div>
-                    <span className="text-xs text-slate-500 block truncate mt-0.5">Okello David (KPS Primary)</span>
+                    <span className="text-sm text-slate-600 block truncate mt-1">Okello David (KPS Primary)</span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-transform group-hover:translate-x-1 shrink-0" />
                 </button>
 
               </div>
@@ -284,9 +284,9 @@ export default function PortalLoginPage({ onBackToHome }) {
 
           {/* TAB 2: Staff Email & Password Form */}
           {activeTab === 'staff' && (
-            <form onSubmit={handleStaffSubmit} className="space-y-4 pt-1">
+            <form onSubmit={handleStaffSubmit} className="space-y-5 pt-1">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-sm sm:text-base font-bold text-slate-800 mb-2">
                   Institutional Email Address
                 </label>
                 <input
@@ -295,12 +295,12 @@ export default function PortalLoginPage({ onBackToHome }) {
                   placeholder="admin.kitende@uneb.go.ug"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-2xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors placeholder:text-slate-400"
+                  className="w-full bg-white border border-slate-300 rounded-2xl px-5 py-3.5 text-base text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors placeholder:text-slate-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-sm sm:text-base font-bold text-slate-800 mb-2">
                   Password
                 </label>
                 <div className="relative">
@@ -310,26 +310,26 @@ export default function PortalLoginPage({ onBackToHome }) {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-2xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors placeholder:text-slate-400 pr-11"
+                    className="w-full bg-white border border-slate-300 rounded-2xl px-5 py-3.5 text-base text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors placeholder:text-slate-400 pr-12"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-                <span className="text-xs text-emerald-700 font-semibold">Demo: admin123 / teacher123</span>
-                <span className="text-xs">256-bit Encrypted Session</span>
+              <div className="flex items-center justify-between text-sm text-slate-600 pt-1">
+                <span className="text-sm text-emerald-700 font-semibold">Demo: admin123 / teacher123</span>
+                <span className="text-sm">256-bit Encrypted Session</span>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-500 hover:to-green-600 text-white font-bold rounded-2xl shadow-md transition-all text-sm active:scale-98"
+                className="w-full py-4 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-500 hover:to-green-600 text-white font-bold rounded-2xl shadow-md transition-all text-base sm:text-lg active:scale-98"
               >
                 Sign In to Staff Portal
               </button>
@@ -338,19 +338,19 @@ export default function PortalLoginPage({ onBackToHome }) {
 
           {/* TAB 3: Parent & Student LIN + PIN Form */}
           {activeTab === 'parent' && (
-            <form onSubmit={handleParentSubmit} className="space-y-4 pt-1">
-              <div className="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl text-xs text-emerald-900">
-                <p className="font-bold flex items-center space-x-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <form onSubmit={handleParentSubmit} className="space-y-5 pt-1">
+              <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-sm text-emerald-900">
+                <p className="font-bold flex items-center space-x-2 text-base">
+                  <ShieldCheck className="w-5 h-5 text-emerald-600" />
                   <span>Student &amp; Parent Verification</span>
                 </p>
-                <p className="text-xs text-emerald-700 mt-1">
+                <p className="text-sm text-emerald-800 mt-1.5 leading-relaxed">
                   Enter the Learner Identification Number (LIN) and 4-digit PIN provided on the student's admission or previous report card.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-sm sm:text-base font-bold text-slate-800 mb-2">
                   Student LIN Number
                 </label>
                 <input
@@ -359,12 +359,12 @@ export default function PortalLoginPage({ onBackToHome }) {
                   placeholder="e.g. LIN-2026-S01"
                   value={parentLin}
                   onChange={(e) => setParentLin(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-2xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors font-mono uppercase"
+                  className="w-full bg-white border border-slate-300 rounded-2xl px-5 py-3.5 text-base text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors font-mono uppercase"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-sm sm:text-base font-bold text-slate-800 mb-2">
                   Parent Access PIN
                 </label>
                 <input
@@ -374,13 +374,13 @@ export default function PortalLoginPage({ onBackToHome }) {
                   placeholder="e.g. 1234"
                   value={parentPin}
                   onChange={(e) => setParentPin(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-2xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors font-mono"
+                  className="w-full bg-white border border-slate-300 rounded-2xl px-5 py-3.5 text-base text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors font-mono"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-500 hover:to-green-600 text-white font-bold rounded-2xl shadow-md transition-all text-sm active:scale-98"
+                className="w-full py-4 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-500 hover:to-green-600 text-white font-bold rounded-2xl shadow-md transition-all text-base sm:text-lg active:scale-98"
               >
                 Access Learner's Report Card
               </button>
@@ -388,9 +388,9 @@ export default function PortalLoginPage({ onBackToHome }) {
           )}
 
           {/* Footer Security Badges */}
-          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-            <div className="flex items-center space-x-1.5 text-slate-600">
-              <Award className="w-4 h-4 text-emerald-600" />
+          <div className="pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+            <div className="flex items-center space-x-2 text-slate-700 font-medium">
+              <Award className="w-5 h-5 text-emerald-600" />
               <span>Official UNEB Grading Architecture</span>
             </div>
             <div>
