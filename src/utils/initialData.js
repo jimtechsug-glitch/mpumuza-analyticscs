@@ -54,7 +54,7 @@ export const INITIAL_SCHOOLS = [
     botWeight: 20,
     motWeight: 20,
     eotWeight: 60,
-    useNewCurriculum: false,
+    useNewCurriculum: true,
     showPositionRanking: false, // NCDC Competency Curriculum discourages strict ranking
     subscriptionStatus: 'ACTIVE',
     billingPlan: 'PER_STUDENT_TERM',
@@ -79,7 +79,7 @@ export const INITIAL_SCHOOLS = [
     botWeight: 20,
     motWeight: 20,
     eotWeight: 60,
-    useNewCurriculum: false,
+    useNewCurriculum: true,
     showPositionRanking: true,
     subscriptionStatus: 'ACTIVE',
     billingPlan: 'PER_STUDENT_TERM',

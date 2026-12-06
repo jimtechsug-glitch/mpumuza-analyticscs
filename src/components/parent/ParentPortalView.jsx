@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import ReportCardView from '../reports/ReportCardView';
+import AoIReportView from '../reports/AoIReportView';
 import { ShieldAlert, CheckCircle2, Lock, DollarSign, Calendar, LogOut, Download, Award, MessageCircle, PhoneCall, CreditCard, ChevronRight } from 'lucide-react';
 
 export default function ParentPortalView() {
   const { currentUser, currentSchool, students, logout } = useAuth();
   const [selectedTerm, setSelectedTerm] = useState('COMBINED');
+  const [reportViewMode, setReportViewMode] = useState('STANDARD'); // 'STANDARD' | 'AOI'
 
   const student = students.find(s => s.id === currentUser?.studentId);
 
@@ -180,25 +182,59 @@ ${portalUrl}`;
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 font-outfit">Official Published Report Card</h3>
-            <p className="text-sm text-slate-600 mt-0.5">End of Term Performance Report &amp; UNEB Assessment</p>
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 font-outfit">
+              {reportViewMode === 'AOI' ? 'Activities of Integration (AoI 1–3) Report' : 'Official Published Report Card'}
+            </h3>
+            <p className="text-sm text-slate-600 mt-0.5">
+              {reportViewMode === 'AOI'
+                ? 'Formative AoI 1–3 Continuous Assessment Breakdown (20% UNEB CA)'
+                : 'End of Term Performance Report & UNEB Assessment'}
+            </p>
           </div>
 
-          {/* Interactive Term Selection Buttons */}
-          <div className="flex items-center space-x-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
-            {['BOT', 'MOT', 'EOT', 'COMBINED'].map(t => (
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Report Type Switcher */}
+            <div className="flex items-center space-x-1 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
               <button
-                key={t}
-                onClick={() => setSelectedTerm(t)}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all ${
-                  selectedTerm === t
-                    ? 'bg-emerald-600 text-white shadow-xs font-black'
+                onClick={() => setReportViewMode('STANDARD')}
+                className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+                  reportViewMode === 'STANDARD'
+                    ? 'bg-slate-900 text-white shadow-xs font-black'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {t}
+                Term Report
               </button>
-            ))}
+              <button
+                onClick={() => setReportViewMode('AOI')}
+                className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+                  reportViewMode === 'AOI'
+                    ? 'bg-indigo-600 text-white shadow-xs font-black'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                AoI 1–3 Report
+              </button>
+            </div>
+
+            {/* Interactive Term Selection Buttons (Standard report only) */}
+            {reportViewMode === 'STANDARD' && (
+              <div className="flex items-center space-x-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                {['BOT', 'MOT', 'EOT', 'COMBINED'].map(t => (
+                  <button
+                    key={t}
+                    onClick={() => setSelectedTerm(t)}
+                    className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all ${
+                      selectedTerm === t
+                        ? 'bg-emerald-600 text-white shadow-xs font-black'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -217,6 +253,11 @@ ${portalUrl}`;
               Please contact the school bursar or complete payment using the instructions above to unlock full access.
             </p>
           </div>
+        ) : reportViewMode === 'AOI' ? (
+          <AoIReportView
+            studentId={student.id}
+            onBack={() => setReportViewMode('STANDARD')}
+          />
         ) : (
           <ReportCardView
             studentId={student.id}

@@ -120,21 +120,35 @@ export function calculateOLevelClassicDivision(subjectGradesList) {
   };
 }
 
-// --- B. New NCDC Lower Secondary Curriculum (LSC Competency-Based) ---
+// --- B. New NCDC Lower Secondary Curriculum (NLSC Competency-Based A-E) ---
 export function getOLevelNewCurriculumGrade(scoreOrFormative, summative80 = null) {
-  let totalPercent = 0;
+  let totalPercent = null;
 
   if (summative80 !== null && summative80 !== undefined) {
-    const f = Number(scoreOrFormative) || 0;
-    const s = Number(summative80) || 0;
-    totalPercent = Math.min(100, Math.max(0, f + s));
-  } else {
-    const val = Number(scoreOrFormative);
-    if (isNaN(val) || scoreOrFormative === null || scoreOrFormative === undefined) {
+    const hasFormative = scoreOrFormative !== null && scoreOrFormative !== undefined && scoreOrFormative !== '' && !isNaN(Number(scoreOrFormative));
+    const hasSummative = !isNaN(Number(summative80)) && summative80 !== '';
+    if (!hasFormative && !hasSummative) {
       return {
         totalPercent: null,
         descriptorScore: '-',
         grade: '-',
+        points: 0,
+        descriptor: 'No Mark',
+        level: 'No Mark',
+        remark: 'No Mark'
+      };
+    }
+    const f = hasFormative ? Number(scoreOrFormative) : 0;
+    const s = hasSummative ? Number(summative80) : 0;
+    totalPercent = Math.min(100, Math.max(0, f + s));
+  } else {
+    const val = Number(scoreOrFormative);
+    if (isNaN(val) || scoreOrFormative === null || scoreOrFormative === undefined || scoreOrFormative === '') {
+      return {
+        totalPercent: null,
+        descriptorScore: '-',
+        grade: '-',
+        points: 0,
         descriptor: 'No Mark',
         level: 'No Mark',
         remark: 'No Mark'
@@ -142,36 +156,48 @@ export function getOLevelNewCurriculumGrade(scoreOrFormative, summative80 = null
     }
     totalPercent = Math.min(100, Math.max(0, val));
   }
-  
+
+  const roundedPercent = Math.round(totalPercent * 10) / 10;
   // Score on 3.0 NCDC Competency Scale
-  const descriptorScore = Number(((totalPercent / 100) * 3.0).toFixed(2));
+  const descriptorScore = Number(((roundedPercent / 100) * 3.0).toFixed(2));
 
-  let grade = 'D';
-  let descriptor = 'Below Basic';
-  let level = 'Needs Support';
+  let grade = 'E';
+  let points = 1;
+  let descriptor = 'Elementary';
+  let level = 'Below Basic Competency';
 
-  if (descriptorScore >= 2.5) {
+  if (roundedPercent >= 80) {
     grade = 'A';
-    descriptor = 'Outstanding';
-    level = 'Mastered Competency';
-  } else if (descriptorScore >= 1.5) {
+    points = 5;
+    descriptor = 'Exceptional';
+    level = 'Extraordinary Competency';
+  } else if (roundedPercent >= 70) {
     grade = 'B';
-    descriptor = 'Moderate';
-    level = 'Good Competency';
-  } else if (descriptorScore >= 0.9) {
+    points = 4;
+    descriptor = 'Outstanding';
+    level = 'High Competency';
+  } else if (roundedPercent >= 60) {
     grade = 'C';
-    descriptor = 'Basic';
-    level = 'Basic Competency';
-  } else {
+    points = 3;
+    descriptor = 'Satisfactory';
+    level = 'Adequate Competency';
+  } else if (roundedPercent >= 50) {
     grade = 'D';
-    descriptor = 'Below Basic';
-    level = 'Needs Support';
+    points = 2;
+    descriptor = 'Basic';
+    level = 'Minimum Basic Competency';
+  } else {
+    grade = 'E';
+    points = 1;
+    descriptor = 'Elementary';
+    level = 'Below Basic Competency';
   }
 
   return {
-    totalPercent: Math.round(totalPercent * 10) / 10,
+    totalPercent: roundedPercent,
     descriptorScore,
     grade,
+    points,
     descriptor,
     level,
     remark: `${descriptor} (${grade} - ${descriptorScore}/3.0)`
@@ -182,9 +208,12 @@ export function calculateOLevelLSCResult(subjectGradesList) {
   if (!subjectGradesList || subjectGradesList.length === 0) {
     return {
       averageScore3: '0.00',
-      overallGrade: 'D',
-      descriptor: 'Below Basic',
+      overallGrade: '-',
+      resultCode: 'Pending',
+      descriptor: 'No Assessment Data',
       passedSubjects: 0,
+      totalSubjects: 0,
+      totalPoints: 0,
       summary: 'No Assessment Data'
     };
   }
@@ -193,41 +222,58 @@ export function calculateOLevelLSCResult(subjectGradesList) {
   if (validItems.length === 0) {
     return {
       averageScore3: '0.00',
-      overallGrade: 'D',
-      descriptor: 'Below Basic',
+      overallGrade: '-',
+      resultCode: 'Pending',
+      descriptor: 'No Assessed Subjects',
       passedSubjects: 0,
+      totalSubjects: 0,
+      totalPoints: 0,
       summary: 'No Assessed Subjects'
     };
   }
 
   const totalScore3 = validItems.reduce((sum, item) => sum + Number(item.descriptorScore), 0);
   const averageScore3 = Number((totalScore3 / validItems.length).toFixed(2));
-  const passedSubjects = validItems.filter(i => ['A', 'B', 'C'].includes(i.grade)).length;
+  const passedSubjects = validItems.filter(i => ['A', 'B', 'C', 'D'].includes(i.grade)).length;
+  const totalPoints = validItems.reduce((sum, item) => {
+    const pts = { A: 5, B: 4, C: 3, D: 2, E: 1 }[item.grade] || 0;
+    return sum + pts;
+  }, 0);
 
-  let overallGrade = 'D';
-  let descriptor = 'Below Basic';
+  let overallGrade = 'E';
+  let descriptor = 'Elementary';
 
-  if (averageScore3 >= 2.5) {
+  if (averageScore3 >= 2.4) {
     overallGrade = 'A';
-    descriptor = 'Outstanding Competence';
-  } else if (averageScore3 >= 1.5) {
+    descriptor = 'Exceptional';
+  } else if (averageScore3 >= 2.1) {
     overallGrade = 'B';
-    descriptor = 'Moderate Competence';
-  } else if (averageScore3 >= 0.9) {
+    descriptor = 'Outstanding';
+  } else if (averageScore3 >= 1.8) {
     overallGrade = 'C';
-    descriptor = 'Basic Competence';
-  } else {
+    descriptor = 'Satisfactory';
+  } else if (averageScore3 >= 1.5) {
     overallGrade = 'D';
-    descriptor = 'Needs Support';
+    descriptor = 'Basic';
+  } else {
+    overallGrade = 'E';
+    descriptor = 'Elementary';
   }
+
+  // UNEB NLSC UCE Result Indicators:
+  // Result 1: Candidate qualifies for UCE Certificate (>= Grade D in at least 1 subject)
+  // Result 3: Candidate scored Grade E in all subjects (did not qualify for certificate)
+  const resultCode = passedSubjects >= 1 ? 'Result 1' : 'Result 3';
 
   return {
     averageScore3: averageScore3.toFixed(2),
     overallGrade,
+    resultCode,
     descriptor,
     passedSubjects,
     totalSubjects: validItems.length,
-    summary: `${descriptor} (Avg: ${averageScore3.toFixed(2)}/3.0 - Grade ${overallGrade})`
+    totalPoints,
+    summary: `${resultCode} · ${descriptor} (${overallGrade})`
   };
 }
 
@@ -244,23 +290,25 @@ export function getALevelSubjectGrade(score, isSubsidiary = false) {
 
   if (isSubsidiary) {
     // Subsidiary subjects (General Paper, Sub Math, Sub ICT)
-    // >= 50: Grade A (1 pt), <= 49: Grade E (0 pt)
-    if (val >= 50) return { grade: 'A', points: 1, remark: 'Subsidiary Pass' };
-    return { grade: 'E', points: 0, remark: 'Subsidiary Fail' };
+    // >= 50: Subsidiary Pass O (1 pt), < 50: Fail F (0 pt)
+    if (val >= 50) return { grade: 'O', points: 1, remark: 'Subsidiary Pass' };
+    return { grade: 'F', points: 0, remark: 'Fail' };
   }
 
-  // Principal Subjects
-  // 80 - 100: Grade A (5 pts)
-  // 70 - 79:  Grade B (4 pts)
-  // 60 - 69:  Grade C (3 pts)
-  // 45 - 59:  Grade D (2 pts)
-  // 35 - 44:  Grade E (1 pt)
-  // 0 - 34:   Grade F (0 pt)
-  if (val >= 80) return { grade: 'A', points: 5, remark: 'Principal Pass' };
-  if (val >= 70) return { grade: 'B', points: 4, remark: 'Principal Pass' };
-  if (val >= 60) return { grade: 'C', points: 3, remark: 'Principal Pass' };
-  if (val >= 45) return { grade: 'D', points: 2, remark: 'Principal Pass' };
-  if (val >= 35) return { grade: 'E', points: 1, remark: 'Principal Pass' };
+  // Principal Subjects — Official UNEB UACE 20-Point System (max 6 pts per principal)
+  // 80 - 100: Grade A (6 pts) - Principal Pass (Exceptional)
+  // 70 - 79:  Grade B (5 pts) - Principal Pass (Outstanding)
+  // 60 - 69:  Grade C (4 pts) - Principal Pass (Satisfactory)
+  // 50 - 59:  Grade D (3 pts) - Principal Pass (Basic)
+  // 40 - 49:  Grade E (2 pts) - Principal Pass (Elementary Pass)
+  // 35 - 39:  Grade O (1 pt)  - Subsidiary Pass
+  // 0  - 34:  Grade F (0 pt)  - Fail
+  if (val >= 80) return { grade: 'A', points: 6, remark: 'Principal Pass (Exceptional)' };
+  if (val >= 70) return { grade: 'B', points: 5, remark: 'Principal Pass (Outstanding)' };
+  if (val >= 60) return { grade: 'C', points: 4, remark: 'Principal Pass (Satisfactory)' };
+  if (val >= 50) return { grade: 'D', points: 3, remark: 'Principal Pass (Basic)' };
+  if (val >= 40) return { grade: 'E', points: 2, remark: 'Principal Pass (Elementary)' };
+  if (val >= 35) return { grade: 'O', points: 1, remark: 'Subsidiary Pass' };
   return { grade: 'F', points: 0, remark: 'Fail' };
 }
 
@@ -274,14 +322,20 @@ export function calculateALevelPoints(subjectGradesList) {
   const principalPapers = {};
 
   subjectGradesList.forEach(item => {
+    const subNameLower = (item.subjectName || item.name || '').toLowerCase();
+    const subCodeLower = (item.code || '').toLowerCase();
     const isSub = item.isSubsidiary ||
-      (item.subjectName && (
-        item.subjectName.toLowerCase().includes('general paper') ||
-        item.subjectName.toLowerCase().includes('gp') ||
-        item.subjectName.toLowerCase().includes('submath') ||
-        item.subjectName.toLowerCase().includes('sub math') ||
-        item.subjectName.toLowerCase().includes('subsidiary')
-      ));
+      subCodeLower === 's101' ||
+      subCodeLower === 's475' ||
+      subCodeLower === 's843' ||
+      subCodeLower === 's850' ||
+      subNameLower.includes('general paper') ||
+      subNameLower.includes('gp') ||
+      subNameLower.includes('submath') ||
+      subNameLower.includes('sub math') ||
+      subNameLower.includes('sub ict') ||
+      subNameLower.includes('sub-ict') ||
+      subNameLower.includes('subsidiary');
 
     if (isSub) {
       subsidiaries.push(item);
@@ -301,8 +355,9 @@ export function calculateALevelPoints(subjectGradesList) {
     }
   });
 
-  let totalPrincipalPoints = 0;
+  const principalScores = [];
   let principalPasses = 0;
+  let principalSubPasses = 0;
 
   // Calculate score & grade for each principal subject (averaging Paper 1 and Paper 2 if both present)
   Object.values(principalPapers).forEach(papers => {
@@ -315,39 +370,48 @@ export function calculateALevelPoints(subjectGradesList) {
 
     if (finalScore !== null) {
       const { grade, points } = getALevelSubjectGrade(finalScore, false);
-      totalPrincipalPoints += points;
+      principalScores.push(points);
       if (['A', 'B', 'C', 'D', 'E'].includes(grade)) {
         principalPasses += 1;
+      } else if (grade === 'O') {
+        principalSubPasses += 1;
       }
     } else {
-      // Fallback to highest points among papers if finalScore not present
       const maxPts = Math.max(...papers.map(p => Number(p.points) || 0), 0);
-      totalPrincipalPoints += maxPts;
-      if (papers.some(p => ['A', 'B', 'C', 'D', 'E'].includes(p.grade) && p.grade !== '-')) {
+      principalScores.push(maxPts);
+      if (papers.some(p => ['A', 'B', 'C', 'D', 'E'].includes(p.grade))) {
         principalPasses += 1;
+      } else if (papers.some(p => p.grade === 'O')) {
+        principalSubPasses += 1;
       }
     }
   });
 
-  let subsidiaryPasses = 0;
+  // Best 3 principal subjects (max 3 * 6 = 18 points)
+  const totalPrincipalPoints = principalScores
+    .sort((a, b) => b - a)
+    .slice(0, 3)
+    .reduce((sum, pts) => sum + pts, 0);
+
+  let subsidiaryPasses = principalSubPasses;
   let totalSubsidiaryPoints = 0;
 
   subsidiaries.forEach(item => {
-    const isPass = item.grade === 'A' || Number(item.points) >= 1 || (item.finalScore !== null && Number(item.finalScore) >= 50);
+    const isPass = item.grade === 'O' || item.grade === 'A' || Number(item.points) >= 1 || (item.finalScore !== null && Number(item.finalScore) >= 50);
     if (isPass) {
       subsidiaryPasses += 1;
       totalSubsidiaryPoints += 1;
     }
   });
 
-  // UNEB UACE standard: Max 15 points from 3 principals + max 2 points from subsidiaries = max 20 points
+  // UNEB UACE standard: Max 18 points from 3 principals (6 pts each) + max 2 points from 2 subsidiaries = max 20 points
   const totalPoints = Math.min(20, totalPrincipalPoints + Math.min(2, totalSubsidiaryPoints));
 
   return {
     totalPoints,
     principalPasses,
     subsidiaryPasses,
-    summary: `${totalPoints} Points (${principalPasses} Principal Pass${principalPasses === 1 ? '' : 'es'}, ${subsidiaryPasses} Subsidiary Pass${subsidiaryPasses === 1 ? '' : 'es'})`
+    summary: `${totalPoints} / 20 Pts (${principalPasses} Principal, ${subsidiaryPasses} Subsidiary)`
   };
 }
 
@@ -400,19 +464,24 @@ export function calculateWeightedFinalScore(botMark, motMark, eotMark, weights =
  * @param {boolean} aoiIsOutOf3 - Whether AoI raw scores are on the 3.0 scale or 100% scale
  */
 export function calculateNCDCContinuousAssessment(aoiScores = [], summativeScore = null, aoiIsOutOf3 = true) {
-  // 1. Filter valid AoI entries
+  // 1. Filter valid AoI entries (exclude '', null, undefined before Number conversion)
   const validAoIs = (aoiScores || [])
+    .filter(s => s !== '' && s !== null && s !== undefined)
     .map(s => Number(s))
-    .filter(s => !isNaN(s) && s !== null && s !== undefined);
+    .filter(s => !isNaN(s));
 
   let formativeAveragePercentage = null;
   let formative20Score = null;
+  let aoiAverageOutOf3 = null;
 
   if (validAoIs.length > 0) {
     const sumAoI = validAoIs.reduce((a, b) => a + b, 0);
     const avgAoI = sumAoI / validAoIs.length;
     // If entered out of 3.0, convert to %: (avg / 3) * 100
     formativeAveragePercentage = aoiIsOutOf3 ? (avgAoI / 3) * 100 : avgAoI;
+    aoiAverageOutOf3 = aoiIsOutOf3
+      ? Math.round(avgAoI * 100) / 100
+      : Math.round(((avgAoI / 100) * 3) * 100) / 100;
     // Scale to official 20% UNEB Continuous Assessment
     formative20Score = Math.round((formativeAveragePercentage * 0.20) * 10) / 10;
   }
@@ -433,21 +502,22 @@ export function calculateNCDCContinuousAssessment(aoiScores = [], summativeScore
 
   if (formative20Score !== null && summative80Score !== null) {
     compositeScore100 = Math.round((formative20Score + summative80Score) * 10) / 10;
-    scoreOutOf3 = Math.round(((compositeScore100 / 100) * 3) * 10) / 10;
+    scoreOutOf3 = Math.round(((compositeScore100 / 100) * 3) * 100) / 100;
   } else if (summative80Score !== null) {
     // If AoI missing, scale summative to 100
     compositeScore100 = Math.round(summativePercentage * 10) / 10;
-    scoreOutOf3 = Math.round(((compositeScore100 / 100) * 3) * 10) / 10;
+    scoreOutOf3 = Math.round(((compositeScore100 / 100) * 3) * 100) / 100;
   } else if (formative20Score !== null) {
     // If summative missing, show formative %
     compositeScore100 = Math.round(formativeAveragePercentage * 10) / 10;
-    scoreOutOf3 = Math.round(((compositeScore100 / 100) * 3) * 10) / 10;
+    scoreOutOf3 = Math.round(((compositeScore100 / 100) * 3) * 100) / 100;
   }
 
   const descriptorObj = getNCDCCompetencyBand(scoreOutOf3);
 
   return {
     validAoICount: validAoIs.length,
+    aoiAverageOutOf3,
     formativeAveragePercentage: formativeAveragePercentage !== null ? Math.round(formativeAveragePercentage * 10) / 10 : null,
     formative20Score, // The exact 20% score for UNEB e-portal upload
     summativePercentage: summativePercentage !== null ? Math.round(summativePercentage * 10) / 10 : null,
@@ -459,11 +529,11 @@ export function calculateNCDCContinuousAssessment(aoiScores = [], summativeScore
 }
 
 /**
- * Returns official NCDC 3-tier Competency Bands
+ * Returns official UNEB NLSC Achievement Levels (A-E) on the 3.0 scale.
  */
 export function getNCDCCompetencyBand(scoreOutOf3) {
   const val = Number(scoreOutOf3);
-  if (isNaN(val) || val === null || val === undefined) {
+  if (scoreOutOf3 === null || scoreOutOf3 === undefined || scoreOutOf3 === '' || isNaN(val)) {
     return {
       band: 'No Mark',
       badgeColor: 'gray',
@@ -472,27 +542,43 @@ export function getNCDCCompetencyBand(scoreOutOf3) {
     };
   }
 
-  if (val >= 2.5) {
+  if (val >= 2.4) {
     return {
-      band: 'Outstanding Achievement',
+      band: 'A · Exceptional',
       badgeColor: 'emerald',
-      descriptor: 'Exhibits deep conceptual understanding, independent problem solving, and exceptional application of competencies in complex real-world scenarios.',
-      levelCode: 'Level 3 (2.5 - 3.0)'
+      descriptor: 'Demonstrates extraordinary competency by applying knowledge and skills creatively and innovatively in real-life situations.',
+      levelCode: 'Grade A (2.40 - 3.00)'
+    };
+  }
+  if (val >= 2.1) {
+    return {
+      band: 'B · Outstanding',
+      badgeColor: 'blue',
+      descriptor: 'Demonstrates a high level of competency by effectively applying knowledge and skills in familiar and unfamiliar situations.',
+      levelCode: 'Grade B (2.10 - 2.39)'
+    };
+  }
+  if (val >= 1.8) {
+    return {
+      band: 'C · Satisfactory',
+      badgeColor: 'teal',
+      descriptor: 'Demonstrates adequate competency and sound understanding of concepts, applying skills in familiar situations.',
+      levelCode: 'Grade C (1.80 - 2.09)'
     };
   }
   if (val >= 1.5) {
     return {
-      band: 'Moderate Achievement',
-      badgeColor: 'blue',
-      descriptor: 'Demonstrates clear grasp of core concepts and meets prescribed learning competencies with consistent accuracy under standard guidance.',
-      levelCode: 'Level 2 (1.5 - 2.4)'
+      band: 'D · Basic',
+      badgeColor: 'amber',
+      descriptor: 'Demonstrates the minimum basic competency required for UCE certification in fundamental concepts and skills.',
+      levelCode: 'Grade D (1.50 - 1.79)'
     };
   }
   return {
-    band: 'Basic Competency (Needs Support)',
-    badgeColor: 'emerald',
-    descriptor: 'Acquires fundamental familiarity with basic concepts but requires targeted remedial reinforcement and structured guidance to master required skills.',
-    levelCode: 'Level 1 (0.9 - 1.4)'
+    band: 'E · Elementary',
+    badgeColor: 'rose',
+    descriptor: 'Below basic competency; requires targeted remedial support to grasp and apply foundational concepts.',
+    levelCode: 'Grade E (0.00 - 1.49)'
   };
 }
 

@@ -13,6 +13,7 @@ import {
   generateHeadTeacherRemark
 } from '../../utils/unebGrading';
 import { downloadClassMarksTemplate, parseMarksSpreadsheet } from '../../utils/excelHandler';
+import AoIReportView from '../reports/AoIReportView';
 import {
   Save,
   CheckCircle,
@@ -42,7 +43,8 @@ import {
   FileUp,
   X,
   DownloadCloud,
-  Menu
+  Menu,
+  Printer
 } from 'lucide-react';
 
 export default function TeacherDashboard() {
@@ -93,6 +95,7 @@ export default function TeacherDashboard() {
   const [ncdcData, setNcdcData] = useState({});
   const [ncdcSavedFeedback, setNcdcSavedFeedback] = useState(null);
   const [ncdcScaleMode, setNcdcScaleMode] = useState('3.0'); // '3.0' or '100'
+  const [previewAoIStudentId, setPreviewAoIStudentId] = useState(null);
 
   // Excel Bulk Mark Import State
   const [isExcelModalOpen, setIsExcelModalOpen] = useState(false);
@@ -121,6 +124,16 @@ export default function TeacherDashboard() {
     return n.includes('submath') || n.includes('sub math') || n.includes('subsidiary math') || n.includes('subsidiary mathematics') || c === 's475' || c === 'submath';
   };
 
+  const isSubICT = (sub) => {
+    const n = (sub?.name || '').toLowerCase();
+    const c = (sub?.code || '').toLowerCase();
+    return n.includes('sub ict') || n.includes('sub-ict') || n.includes('subsidiary ict') || c === 's843' || c === 's850';
+  };
+
+  const isSubsidiarySubject = (sub) => {
+    return Boolean(sub?.isSubsidiary) || isGeneralPaper(sub) || isSubmath(sub) || isSubICT(sub) || (sub?.name && sub.name.toLowerCase().includes('subsidiary'));
+  };
+
   const availableSubjects = schoolSubjects.filter(sub => {
     if (isClassPrimary) {
       return sub.category === 'Primary' || (!sub.category && !sub.isSubsidiary && !sub.code?.startsWith('P'));
@@ -136,8 +149,8 @@ export default function TeacherDashboard() {
     return true;
   }).sort((a, b) => {
     if (isClassALevel) {
-      const isSubA = a.isSubsidiary || isGeneralPaper(a) || isSubmath(a);
-      const isSubB = b.isSubsidiary || isGeneralPaper(b) || isSubmath(b);
+      const isSubA = isSubsidiarySubject(a);
+      const isSubB = isSubsidiarySubject(b);
       if (!isSubA && isSubB) return -1;
       if (isSubA && !isSubB) return 1;
     }
@@ -155,6 +168,9 @@ export default function TeacherDashboard() {
     if (availableSubjects.length > 0 && !availableSubjects.some(s => s.id === selectedSubjectId)) {
       setSelectedSubjectId(availableSubjects[0].id);
     }
+    if (availableSubjects.length > 0 && !availableSubjects.some(s => s.id === ncdcSubjectId)) {
+      setNcdcSubjectId(availableSubjects[0].id);
+    }
   }, [selectedClassId, schoolSubjects]);
 
   // Filter students matching selected Class & Stream
@@ -171,8 +187,8 @@ export default function TeacherDashboard() {
 
   const selectedStudent = enrolledStudents.find(s => s.id === selectedStudentId);
 
-  // Helper: check if a subject needs Paper 1 & 2 entry (all A-Level subjects except GP and Submath)
-  const isSubjectTwoPapers = (sub) => isClassALevel && !isGeneralPaper(sub) && !isSubmath(sub);
+  // Helper: check if a subject needs Paper 1 & 2 entry (all A-Level principals except subsidiaries GP/Submath/Sub-ICT)
+  const isSubjectTwoPapers = (sub) => isClassALevel && !isSubsidiarySubject(sub);
 
   // Active subject used only for analytics tab
   const activeSubject = schoolSubjects.find(s => s.id === analyticsSubjectId);
@@ -193,12 +209,33 @@ export default function TeacherDashboard() {
         mot2: existing.mot2 !== undefined && existing.mot2 !== null ? existing.mot2 : '',
         eot1: existing.eot1 !== undefined && existing.eot1 !== null ? existing.eot1 : '',
         eot2: existing.eot2 !== undefined && existing.eot2 !== null ? existing.eot2 : '',
+        aoi1: existing.aoi1 !== undefined && existing.aoi1 !== null ? existing.aoi1 : '',
+        aoi2: existing.aoi2 !== undefined && existing.aoi2 !== null ? existing.aoi2 : '',
+        aoi3: existing.aoi3 !== undefined && existing.aoi3 !== null ? existing.aoi3 : '',
         comment: existing.comment || ''
       };
     });
     setGridData(newGrid);
     setSavedSuccess(false);
   }, [selectedClassId, selectedStream, selectedStudentId, students, marks]);
+
+  // Hydrate NCDC Continuous Assessment (AoI 1-3 + Summative) state from saved marks
+  useEffect(() => {
+    if (!ncdcSubjectId) return;
+    const hydrated = {};
+    enrolledStudents.forEach(std => {
+      const existing = marks.find(m => m.studentId === std.id && m.subjectId === ncdcSubjectId) || {};
+      hydrated[std.id] = {
+        aoi1: existing.aoi1 !== undefined && existing.aoi1 !== null ? existing.aoi1 : '',
+        aoi2: existing.aoi2 !== undefined && existing.aoi2 !== null ? existing.aoi2 : '',
+        aoi3: existing.aoi3 !== undefined && existing.aoi3 !== null ? existing.aoi3 : '',
+        summative: existing.summative !== undefined && existing.summative !== null
+          ? existing.summative
+          : (existing.eot !== undefined && existing.eot !== null ? existing.eot : '')
+      };
+    });
+    setNcdcData(hydrated);
+  }, [ncdcSubjectId, selectedClassId, selectedStream, students, marks]);
 
   // Load existing student remarks into local remarksData state
   useEffect(() => {
@@ -334,11 +371,18 @@ export default function TeacherDashboard() {
 
   // NCDC Cell Change & Save
   const handleNCDCChange = (studentId, field, value) => {
+    let cleanVal = value;
+    if (value !== '') {
+      const parsed = Number(value);
+      if (isNaN(parsed)) return;
+      const maxVal = field === 'summative' ? 100 : (ncdcScaleMode === '3.0' ? 3 : 100);
+      cleanVal = Math.min(maxVal, Math.max(0, parsed));
+    }
     setNcdcData(prev => ({
       ...prev,
       [studentId]: {
         ...(prev[studentId] || {}),
-        [field]: value
+        [field]: cleanVal
       }
     }));
   };
@@ -350,12 +394,20 @@ export default function TeacherDashboard() {
       const aois = [record.aoi1, record.aoi2, record.aoi3].filter(v => v !== '' && v !== undefined && v !== null);
       const assessment = calculateNCDCContinuousAssessment(aois, record.summative, ncdcScaleMode === '3.0');
 
+      const toNum = (v) => (v !== '' && v !== undefined && v !== null && !isNaN(Number(v)) ? Number(v) : null);
+
       return {
         studentId: std.id,
         subjectId: ncdcSubjectId,
+        aoi1: toNum(record.aoi1),
+        aoi2: toNum(record.aoi2),
+        aoi3: toNum(record.aoi3),
+        summative: toNum(record.summative),
+        aoiScaleMode: ncdcScaleMode,
+        isFormative20: true,
         bot: assessment.formative20Score,
         mot: null,
-        eot: record.summative ? Number(record.summative) : null,
+        eot: toNum(record.summative),
         comment: assessment.descriptor || ''
       };
     });
@@ -413,7 +465,8 @@ export default function TeacherDashboard() {
       } else {
         const parsed = Number(value);
         if (isNaN(parsed)) return;
-        numVal = Math.min(100, Math.max(0, parsed));
+        const maxVal = ['aoi1', 'aoi2', 'aoi3'].includes(field) ? 3 : 100;
+        numVal = Math.min(maxVal, Math.max(0, parsed));
       }
     }
     setGridData(prev => ({
@@ -425,21 +478,44 @@ export default function TeacherDashboard() {
 
   const handleSaveAll = () => {
     if (!selectedStudentId) return;
+    const toNum = (v) => (v !== '' && v !== null && v !== undefined && !isNaN(Number(v)) ? Number(v) : null);
     const markEntries = availableSubjects.map(sub => {
       const record = gridData[sub.id] || {};
       if (isSubjectTwoPapers(sub)) {
-        const b1 = record.bot1 !== '' && record.bot1 !== null && record.bot1 !== undefined ? Number(record.bot1) : null;
-        const b2 = record.bot2 !== '' && record.bot2 !== null && record.bot2 !== undefined ? Number(record.bot2) : null;
-        const m1 = record.mot1 !== '' && record.mot1 !== null && record.mot1 !== undefined ? Number(record.mot1) : null;
-        const m2 = record.mot2 !== '' && record.mot2 !== null && record.mot2 !== undefined ? Number(record.mot2) : null;
-        const e1 = record.eot1 !== '' && record.eot1 !== null && record.eot1 !== undefined ? Number(record.eot1) : null;
-        const e2 = record.eot2 !== '' && record.eot2 !== null && record.eot2 !== undefined ? Number(record.eot2) : null;
+        const b1 = toNum(record.bot1);
+        const b2 = toNum(record.bot2);
+        const m1 = toNum(record.mot1);
+        const m2 = toNum(record.mot2);
+        const e1 = toNum(record.eot1);
+        const e2 = toNum(record.eot2);
         const computedBot = (b1 !== null && b2 !== null) ? Math.round(((b1 + b2) / 2) * 10) / 10 : (b1 ?? b2 ?? null);
         const computedMot = (m1 !== null && m2 !== null) ? Math.round(((m1 + m2) / 2) * 10) / 10 : (m1 ?? m2 ?? null);
         const computedEot = (e1 !== null && e2 !== null) ? Math.round(((e1 + e2) / 2) * 10) / 10 : (e1 ?? e2 ?? null);
         return { studentId: selectedStudentId, subjectId: sub.id, bot: computedBot, mot: computedMot, eot: computedEot, bot1: b1, bot2: b2, mot1: m1, mot2: m2, eot1: e1, eot2: e2, comment: record.comment || '' };
       } else {
-        return { studentId: selectedStudentId, subjectId: sub.id, bot: record.bot === '' ? null : (record.bot ?? null), mot: record.mot === '' ? null : (record.mot ?? null), eot: record.eot === '' ? null : (record.eot ?? null), comment: record.comment || '' };
+        const aoi1 = toNum(record.aoi1);
+        const aoi2 = toNum(record.aoi2);
+        const aoi3 = toNum(record.aoi3);
+        const aois = [aoi1, aoi2, aoi3].filter(v => v !== null);
+        const eotNum = toNum(record.eot);
+        let botVal = toNum(record.bot);
+        const hasAoi = aois.length > 0;
+        if (hasAoi) {
+          const ncdc = calculateNCDCContinuousAssessment(aois, eotNum, true);
+          botVal = ncdc.formative20Score;
+        }
+        return {
+          studentId: selectedStudentId,
+          subjectId: sub.id,
+          bot: botVal,
+          mot: toNum(record.mot),
+          eot: eotNum,
+          aoi1,
+          aoi2,
+          aoi3,
+          ...(hasAoi ? { aoiScaleMode: '3.0', isFormative20: true } : {}),
+          comment: record.comment || ''
+        };
       }
     });
     saveMarks(markEntries);
@@ -461,11 +537,11 @@ export default function TeacherDashboard() {
       if (currentSchool.levelType === 'PRIMARY' || isClassPrimary) {
         grade = getPrimaryGrade(finalScore).grade;
       } else if (isClassALevel || currentSchool.levelType === 'ALEVEL') {
-        const isSub = activeSubject?.isSubsidiary || isGeneralPaper(activeSubject) || isSubmath(activeSubject);
+        const isSub = isSubsidiarySubject(activeSubject);
         grade = getALevelSubjectGrade(finalScore, isSub).grade;
       } else {
-        grade = currentSchool.useNewCurriculum
-          ? getOLevelNewCurriculumGrade(botVal || 0, eotVal || finalScore).grade
+        grade = currentSchool.useNewCurriculum !== false
+          ? getOLevelNewCurriculumGrade(finalScore).grade
           : getOLevelClassicGrade(finalScore).grade;
       }
     }
@@ -481,6 +557,15 @@ export default function TeacherDashboard() {
   const creditsCount = studentScores.filter(s => ['C3', 'C4', 'C5', 'C6', 'B', 'C'].includes(s.grade)).length;
   const passesCount = studentScores.filter(s => ['P7', 'P8', 'D', 'E', 'O'].includes(s.grade)).length;
   const failsCount = studentScores.filter(s => ['F9', 'F'].includes(s.grade)).length;
+
+  if (previewAoIStudentId) {
+    return (
+      <AoIReportView
+        studentId={previewAoIStudentId}
+        onBack={() => setPreviewAoIStudentId(null)}
+      />
+    );
+  }
 
   return (
     <div className="space-y-8 text-left">
@@ -975,6 +1060,16 @@ export default function TeacherDashboard() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => selectedStudentId && setPreviewAoIStudentId(selectedStudentId)}
+                    disabled={!selectedStudentId}
+                    title="Preview & print this student's Activities of Integration (AoI 1-3) Report"
+                    className="px-3.5 py-2 bg-slate-900 hover:bg-slate-950 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shrink-0"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>AoI Report</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleSaveAll}
                     disabled={!selectedStudentId}
                     className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shadow-sm shrink-0"
@@ -1008,6 +1103,11 @@ export default function TeacherDashboard() {
                         <th colSpan={2} className="p-2 text-center border border-slate-700 bg-purple-900 text-purple-200 font-bold text-xs">
                           EOT ({currentSchool.eotWeight || 60}%)
                         </th>
+                        {isClassOLevel && (
+                          <th colSpan={3} className="p-2 text-center border border-slate-700 bg-emerald-950 text-emerald-200 font-bold text-xs">
+                            NLSC AoI (0–3.0)
+                          </th>
+                        )}
                         <th rowSpan={2} className="p-2.5 text-center border border-slate-700 bg-emerald-800 text-emerald-100 font-bold text-xs w-16">
                           Final %
                         </th>
@@ -1025,6 +1125,13 @@ export default function TeacherDashboard() {
                         <th className="py-1.5 px-2 text-center border border-slate-700 bg-indigo-900/60 w-14">2</th>
                         <th className="py-1.5 px-2 text-center border border-slate-700 bg-purple-900/60 w-14">1</th>
                         <th className="py-1.5 px-2 text-center border border-slate-700 bg-purple-900/60 w-14">2</th>
+                        {isClassOLevel && (
+                          <>
+                            <th className="py-1.5 px-1 text-center border border-slate-700 bg-emerald-900/60 w-14">AoI 1</th>
+                            <th className="py-1.5 px-1 text-center border border-slate-700 bg-emerald-900/60 w-14">AoI 2</th>
+                            <th className="py-1.5 px-1 text-center border border-slate-700 bg-emerald-900/60 w-14">AoI 3</th>
+                          </>
+                        )}
                       </tr>
                     </thead>
                     <tbody>
@@ -1050,21 +1157,24 @@ export default function TeacherDashboard() {
                           eotVal = data.eot !== '' && data.eot !== null && data.eot !== undefined ? Number(data.eot) : null;
                         }
 
-                        const finalScore = calculateWeightedFinalScore(botVal, motVal, eotVal, {
-                          bot: currentSchool.botWeight || 20,
-                          mot: currentSchool.motWeight || 20,
-                          eot: currentSchool.eotWeight || 60
-                        });
+                        const aois = [data.aoi1, data.aoi2, data.aoi3].filter(v => v !== '' && v !== null && v !== undefined);
+                        const finalScore = (isClassOLevel && aois.length > 0)
+                          ? calculateNCDCContinuousAssessment(aois, eotVal, true).compositeScore100
+                          : calculateWeightedFinalScore(botVal, motVal, eotVal, {
+                              bot: currentSchool.botWeight || 20,
+                              mot: currentSchool.motWeight || 20,
+                              eot: currentSchool.eotWeight || 60
+                            });
 
                         let liveGrade = '-';
                         if (finalScore !== null) {
                           if (isClassPrimary || currentSchool.levelType === 'PRIMARY') {
                             liveGrade = getPrimaryGrade(finalScore).grade;
                           } else if (isClassALevel || currentSchool.levelType === 'ALEVEL') {
-                            liveGrade = getALevelSubjectGrade(finalScore, sub.isSubsidiary || isGeneralPaper(sub) || isSubmath(sub)).grade;
+                            liveGrade = getALevelSubjectGrade(finalScore, isSubsidiarySubject(sub)).grade;
                           } else {
-                            liveGrade = currentSchool.useNewCurriculum
-                              ? getOLevelNewCurriculumGrade(botVal || 0, eotVal || finalScore).grade
+                            liveGrade = currentSchool.useNewCurriculum !== false
+                              ? getOLevelNewCurriculumGrade(finalScore).grade
                               : getOLevelClassicGrade(finalScore).grade;
                           }
                         }
@@ -1133,6 +1243,21 @@ export default function TeacherDashboard() {
                                 <span className="text-slate-300 text-xs">—</span>
                               )}
                             </td>
+
+                            {/* NLSC AoI 1-3 columns */}
+                            {isClassOLevel && (
+                              <>
+                                <td className="border border-slate-200 p-1 text-center bg-emerald-50/40">
+                                  <input type="number" step="0.1" min="0" max="3" placeholder="–" value={data.aoi1 ?? ''} onChange={(e) => handleCellChange(sub.id, 'aoi1', e.target.value)} className={inputCls} />
+                                </td>
+                                <td className="border border-slate-200 p-1 text-center bg-emerald-50/40">
+                                  <input type="number" step="0.1" min="0" max="3" placeholder="–" value={data.aoi2 ?? ''} onChange={(e) => handleCellChange(sub.id, 'aoi2', e.target.value)} className={inputCls} />
+                                </td>
+                                <td className="border border-slate-200 p-1 text-center bg-emerald-50/40">
+                                  <input type="number" step="0.1" min="0" max="3" placeholder="–" value={data.aoi3 ?? ''} onChange={(e) => handleCellChange(sub.id, 'aoi3', e.target.value)} className={inputCls} />
+                                </td>
+                              </>
+                            )}
 
                             {/* Final Score */}
                             <td className="border border-slate-200 p-2 text-center font-black text-emerald-950 bg-emerald-50/50 text-xs">
@@ -1661,6 +1786,9 @@ export default function TeacherDashboard() {
                         <th rowSpan={2} className="p-2.5 min-w-[160px] border border-slate-700">
                           NCDC Competency Band
                         </th>
+                        <th rowSpan={2} className="p-2.5 text-center border border-slate-700 w-28">
+                          AoI Report
+                        </th>
                       </tr>
                       <tr className="bg-slate-800 text-slate-300 text-xs font-bold font-outfit uppercase">
                         <th className="py-1 px-2 text-center border border-slate-700 bg-emerald-900/60 w-16">AoI 1</th>
@@ -1762,11 +1890,25 @@ export default function TeacherDashboard() {
                               <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold block text-center truncate ${
                                 result.badgeColor === 'emerald' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
                                 result.badgeColor === 'blue' ? 'bg-blue-100 text-blue-800 border border-blue-300' :
-                                result.badgeColor === 'amber' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' :
+                                result.badgeColor === 'teal' ? 'bg-teal-100 text-teal-800 border border-teal-300' :
+                                result.badgeColor === 'amber' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
+                                result.badgeColor === 'rose' ? 'bg-rose-100 text-rose-800 border border-rose-300' :
                                 'bg-slate-100 text-slate-500'
                               }`}>
                                 {result.band}
                               </span>
+                            </td>
+
+                            {/* Preview AoI Report */}
+                            <td className="p-2 border border-slate-200 text-center">
+                              <button
+                                type="button"
+                                onClick={() => setPreviewAoIStudentId(std.id)}
+                                className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-950 text-white rounded-lg text-xs font-bold inline-flex items-center space-x-1 transition-all"
+                              >
+                                <Printer className="w-3.5 h-3.5 text-emerald-400" />
+                                <span>Report</span>
+                              </button>
                             </td>
                           </tr>
                         );
@@ -1842,6 +1984,33 @@ export default function TeacherDashboard() {
                         <tr><td className="p-2">40% &ndash; 49%</td><td className="p-2 text-center font-bold text-emerald-800">E</td><td className="p-2 text-center font-bold text-emerald-800">2 pts</td><td className="p-2 text-slate-600">Principal Pass</td></tr>
                         <tr><td className="p-2">35% &ndash; 39%</td><td className="p-2 text-center font-bold text-emerald-800">O</td><td className="p-2 text-center font-bold text-emerald-800">1 pt</td><td className="p-2 text-slate-600">Subsidiary Pass</td></tr>
                         <tr><td className="p-2">0% &ndash; 34%</td><td className="p-2 text-center font-bold text-rose-700">F</td><td className="p-2 text-center font-bold text-rose-700">0 pts</td><td className="p-2 text-slate-600">Fail</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Scale 3: NLSC O-Level Achievement Levels */}
+                <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-3 md:col-span-2">
+                  <h4 className="text-sm font-bold text-emerald-950 font-outfit uppercase tracking-wider">
+                    NLSC UCE O-Level Competency Scale (20% Formative + 80% Summative)
+                  </h4>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs bg-white rounded-xl overflow-hidden border border-slate-200">
+                      <thead>
+                        <tr className="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                          <th className="p-2.5">Composite %</th>
+                          <th className="p-2.5">3.0 Scale</th>
+                          <th className="p-2.5 text-center">Grade</th>
+                          <th className="p-2.5">Achievement Level</th>
+                          <th className="p-2.5">UNEB UCE Certification Meaning</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr><td className="p-2">80% &ndash; 100%</td><td className="p-2 font-mono">2.40 &ndash; 3.00</td><td className="p-2 text-center font-bold text-emerald-700">A</td><td className="p-2 font-semibold text-slate-800">Exceptional</td><td className="p-2 text-slate-600">Extraordinary competency; qualifies (Result 1)</td></tr>
+                        <tr><td className="p-2">70% &ndash; 79%</td><td className="p-2 font-mono">2.10 &ndash; 2.39</td><td className="p-2 text-center font-bold text-blue-700">B</td><td className="p-2 font-semibold text-slate-800">Outstanding</td><td className="p-2 text-slate-600">High competency; qualifies (Result 1)</td></tr>
+                        <tr><td className="p-2">60% &ndash; 69%</td><td className="p-2 font-mono">1.80 &ndash; 2.09</td><td className="p-2 text-center font-bold text-teal-700">C</td><td className="p-2 font-semibold text-slate-800">Satisfactory</td><td className="p-2 text-slate-600">Adequate competency; qualifies (Result 1)</td></tr>
+                        <tr><td className="p-2">50% &ndash; 59%</td><td className="p-2 font-mono">1.50 &ndash; 1.79</td><td className="p-2 text-center font-bold text-amber-800">D</td><td className="p-2 font-semibold text-slate-800">Basic</td><td className="p-2 text-slate-600">Minimum pass for UCE certificate (Result 1)</td></tr>
+                        <tr><td className="p-2">0% &ndash; 49%</td><td className="p-2 font-mono">0.00 &ndash; 1.49</td><td className="p-2 text-center font-bold text-rose-700">E</td><td className="p-2 font-semibold text-slate-800">Elementary</td><td className="p-2 text-slate-600">Below basic; all E grades = Result 3 (No Certificate)</td></tr>
                       </tbody>
                     </table>
                   </div>

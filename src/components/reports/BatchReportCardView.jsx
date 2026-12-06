@@ -3,8 +3,9 @@ import { useAuth } from '../../context/AuthContext';
 import { exportElementToPDF } from '../../utils/pdfExport';
 import { Printer, Download, ArrowLeft, Users, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import ReportCardView from './ReportCardView';
+import AoIReportView from './AoIReportView';
 
-export default function BatchReportCardView({ classId, term = 'COMBINED', onBack }) {
+export default function BatchReportCardView({ classId, term = 'COMBINED', reportType = 'STANDARD', onBack }) {
   const { students } = useAuth();
   const printRef = useRef(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -24,7 +25,8 @@ export default function BatchReportCardView({ classId, term = 'COMBINED', onBack
     setExportDone(false);
     setExportProgress({ current: 0, total: classStudents.length });
     try {
-      const filename = `Batch_Report_Class_${classId}_${term}.pdf`;
+      const prefix = reportType === 'AOI' ? 'Batch_AoI_Report' : 'Batch_Report';
+      const filename = `${prefix}_Class_${classId}_${term}.pdf`;
       await exportElementToPDF(
         printRef.current,
         filename,
@@ -75,10 +77,10 @@ export default function BatchReportCardView({ classId, term = 'COMBINED', onBack
             </button>
             <div>
               <div className="text-white font-bold text-sm font-outfit">
-                Batch Reports — Class {classId}
+                {reportType === 'AOI' ? 'Batch AoI (AoI 1–3) Reports' : 'Batch Reports'} — Class {classId}
               </div>
               <div className="text-slate-400 text-xs">
-                {classStudents.length} student{classStudents.length !== 1 ? 's' : ''} · Term: {term}
+                {classStudents.length} student{classStudents.length !== 1 ? 's' : ''} · {reportType === 'AOI' ? 'AoI 1–3 Continuous Assessment' : `Term: ${term}`}
               </div>
             </div>
           </div>
@@ -153,12 +155,20 @@ export default function BatchReportCardView({ classId, term = 'COMBINED', onBack
             key={student.id}
             className={index > 0 ? 'mt-12 pt-12 border-t-2 border-slate-200 print:mt-0 print:pt-0 print:border-none print:break-before-page' : ''}
           >
-            <ReportCardView
-              studentId={student.id}
-              term={term}
-              onBack={onBack}
-              isBatchMode={true}
-            />
+            {reportType === 'AOI' ? (
+              <AoIReportView
+                studentId={student.id}
+                onBack={onBack}
+                isBatchMode={true}
+              />
+            ) : (
+              <ReportCardView
+                studentId={student.id}
+                term={term}
+                onBack={onBack}
+                isBatchMode={true}
+              />
+            )}
           </div>
         ))}
       </div>

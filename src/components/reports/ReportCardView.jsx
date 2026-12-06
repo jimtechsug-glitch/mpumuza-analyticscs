@@ -13,57 +13,17 @@ import {
   calculateWeightedFinalScore,
   calculateNCDCContinuousAssessment
 } from '../../utils/unebGrading';
+import {
+  cleanSubjectTitle,
+  getRelevantSubjectsForLevel,
+  getStudentLevelFlags,
+  isGeneralPaper,
+  isSubmath,
+  isSubICT,
+  isSubsidiarySubject,
+} from '../../utils/reportHelpers';
+import A4ViewportScaler from './A4ViewportScaler';
 import { Printer, Download, ArrowLeft, User, MessageCircle, Share2 } from 'lucide-react';
-
-/**
- * A4ViewportScaler
- * Wraps the fixed-size 794×1123 A4 shell and applies a CSS scale() transform
- * so the card always fits within the available viewport width.
- * The outer container height is kept in sync so nothing overlaps below.
- */
-function A4ViewportScaler({ a4Width, a4Height, children }) {
-  const outerRef = React.useRef(null);
-  const [vpScale, setVpScale] = React.useState(1);
-
-  React.useLayoutEffect(() => {
-    if (!outerRef.current) return;
-    const calc = () => {
-      const avail = outerRef.current.getBoundingClientRect().width || outerRef.current.offsetWidth;
-      if (!avail) return;
-      const s = Math.min(1, avail / a4Width);
-      setVpScale(s);
-    };
-    calc();
-    const ro = new ResizeObserver(calc);
-    ro.observe(outerRef.current);
-    return () => ro.disconnect();
-  }, [a4Width]);
-
-  return (
-    <div
-      ref={outerRef}
-      style={{
-        width: '100%',
-        // Reserve the exact scaled height so the page doesn't collapse
-        height: `${Math.round(a4Height * vpScale)}px`,
-        display: 'flex',
-        justifyContent: 'center',
-      }}
-    >
-      <div
-        style={{
-          transformOrigin: 'top center',
-          transform: `scale(${vpScale})`,
-          width: `${a4Width}px`,
-          height: `${a4Height}px`,
-          flexShrink: 0,
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
 
 export default function ReportCardView({ studentId, term: initialTerm = 'COMBINED', onBack, isBatchMode = false }) {
   const { currentSchool, students, classes, subjects, marks, users } = useAuth();
@@ -112,95 +72,14 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
   }
 
   // 1. Level Determination
-  const classNameLower = (studentClass?.name || '').toLowerCase();
-  const isALevelStudent = studentClass?.level === 'A-Level' ||
-    ['s.5', 's.6', 'senior 5', 'senior 6', 'a-level'].some(lvl => classNameLower.includes(lvl));
-
-  const isPrimaryStudent = currentSchool?.levelType === 'PRIMARY' ||
-    studentClass?.level === 'Primary' ||
-    ['p.1', 'p.2', 'p.3', 'p.4', 'p.5', 'p.6', 'p.7', 'primary'].some(lvl => classNameLower.includes(lvl));
-
-  const isOLevelStudent = !isALevelStudent && !isPrimaryStudent;
+  const levelFlags = getStudentLevelFlags(studentClass, currentSchool);
+  const { isALevelStudent, isPrimaryStudent, isOLevelStudent } = levelFlags;
 
   // 2. Student Marks
   const studentMarks = marks.filter(m => m.studentId === student.id);
 
-  // Helper functions to identify GP and Submath
-  const isGeneralPaper = (sub) => {
-    const n = (sub?.name || '').toLowerCase();
-    const c = (sub?.code || '').toLowerCase();
-    return n.includes('general paper') || n.includes('gp') || c === 's101' || c === 'gp';
-  };
-
-  const isSubmath = (sub) => {
-    const n = (sub?.name || '').toLowerCase();
-    const c = (sub?.code || '').toLowerCase();
-    return n.includes('submath') || n.includes('sub math') || n.includes('subsidiary math') || n.includes('subsidiary mathematics') || c === 's475' || c === 'submath';
-  };
-
-  // 3. Strict Subject Filtering (O-Level vs A-Level vs Primary separation) & Level-Specific Ordering
-  const relevantSubjects = subjects.filter(sub => {
-    if (sub.schoolId !== currentSchool.id) return false;
-
-    if (isPrimaryStudent) {
-      if (!(sub.category === 'Primary' || (!sub.category && !sub.isSubsidiary && !sub.code?.startsWith('P')))) return false;
-    } else if (isALevelStudent) {
-      const isALvlCode = sub.code?.startsWith('P') || sub.code?.startsWith('S') || sub.code?.toLowerCase().startsWith('uace');
-      if (!(sub.category === 'A-Level' || sub.isSubsidiary || isALvlCode)) return false;
-    } else if (isOLevelStudent) {
-      const isALvlCode = sub.code?.startsWith('P') || sub.code?.startsWith('S');
-      const isExplicitALevel = sub.category === 'A-Level' || sub.isSubsidiary || isALvlCode;
-      const isExplicitPrimary = sub.category === 'Primary';
-      if (isExplicitALevel || isExplicitPrimary) return false;
-    }
-
-    return true;
-  }).sort((a, b) => {
-    if (isALevelStudent) {
-      const isSubA = a.isSubsidiary || isGeneralPaper(a) || isSubmath(a);
-      const isSubB = b.isSubsidiary || isGeneralPaper(b) || isSubmath(b);
-      if (!isSubA && isSubB) return -1;
-      if (isSubA && !isSubB) return 1;
-      if (isSubA && isSubB) {
-        if (isGeneralPaper(a)) return -1;
-        if (isGeneralPaper(b)) return 1;
-        if (isSubmath(a)) return -1;
-        if (isSubmath(b)) return 1;
-      }
-      return (a.name || '').localeCompare(b.name || '');
-    }
-    if (isOLevelStudent) {
-      const getSubjectRank = (sub) => {
-        const nameLower = (sub.name || '').toLowerCase();
-        const codeLower = (sub.code || '').toLowerCase();
-
-        // 1. English Language
-        if (nameLower.includes('english') || codeLower === '112' || codeLower === 'eng') {
-          return 1;
-        }
-        // 2. Mathematics
-        if (nameLower.includes('math') || codeLower === '456' || codeLower === 'mtc' || codeLower === 'mat') {
-          return 2;
-        }
-        // 3. Other Compulsory / Core Subjects
-        const isCompulsory = [
-          'physics', 'chemistry', 'biology', 'geography', 'history'
-        ].some(k => nameLower.includes(k)) || sub.core === true;
-
-        if (isCompulsory) {
-          return 3;
-        }
-        // 4. Elective Subjects
-        return 4;
-      };
-
-      const rankA = getSubjectRank(a);
-      const rankB = getSubjectRank(b);
-      if (rankA !== rankB) return rankA - rankB;
-      return (a.name || '').localeCompare(b.name || '');
-    }
-    return 0;
-  });
+  // 3. Strict Subject Filtering & Level-Specific Ordering
+  const relevantSubjects = getRelevantSubjectsForLevel(subjects, currentSchool.id, levelFlags);
 
   const allCalculatedBreakdown = relevantSubjects.map(sub => {
     const markRec = studentMarks.find(m => m.subjectId === sub.id) || {};
@@ -216,16 +95,26 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
     const eot1 = markRec.eot1 !== undefined && markRec.eot1 !== null && markRec.eot1 !== '' ? Number(markRec.eot1) : eot;
     const eot2 = markRec.eot2 !== undefined && markRec.eot2 !== null && markRec.eot2 !== '' ? Number(markRec.eot2) : eot;
 
+    const avgPapers = (p1, p2, fallback) => {
+      if (fallback !== null) return fallback;
+      if (p1 !== null && p2 !== null) return Math.round(((p1 + p2) / 2) * 10) / 10;
+      return p1 ?? p2 ?? null;
+    };
+    const effBot = avgPapers(bot1, bot2, bot);
+    const effMot = avgPapers(mot1, mot2, mot);
+    const effEot = avgPapers(eot1, eot2, eot);
+
     // Determine Final Score based on student level and active selectedTerm filter
     let calculatedScore = null;
     let frmtScore = null;
     let examScore = null;
 
     if (isOLevelStudent) {
-      // O-Level: Formative (20) + Exam (80) = Total (100)
+      // O-Level NLSC: Formative (20%) + Summative Exam (80%) = Total (100%)
       const aois = [markRec.aoi1, markRec.aoi2, markRec.aoi3].filter(v => v !== '' && v !== undefined && v !== null);
       if (aois.length > 0 || (markRec.summative !== undefined && markRec.summative !== null && markRec.summative !== '')) {
-        const ncdc = calculateNCDCContinuousAssessment(aois, markRec.summative ?? eot, true);
+        const aoiIsOutOf3 = markRec.aoiScaleMode !== '100' && aois.every(v => Number(v) <= 3);
+        const ncdc = calculateNCDCContinuousAssessment(aois, markRec.summative ?? effEot, aoiIsOutOf3);
         frmtScore = ncdc.formative20Score;
         examScore = ncdc.summative80Score;
         calculatedScore = ncdc.compositeScore100;
@@ -233,24 +122,26 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
         // Raw formative component:
         let rawFrmt = null;
         if (selectedTerm === 'BOT') {
-          rawFrmt = bot;
+          rawFrmt = effBot;
         } else if (selectedTerm === 'MOT') {
-          rawFrmt = mot !== null ? mot : bot;
+          rawFrmt = effMot !== null ? effMot : effBot;
         } else {
           // COMBINED / EOT
-          if (bot !== null && mot !== null) {
-            rawFrmt = (bot + mot) / 2;
+          if (effBot !== null && effMot !== null) {
+            rawFrmt = (effBot + effMot) / 2;
           } else {
-            rawFrmt = bot !== null ? bot : mot;
+            rawFrmt = effBot !== null ? effBot : effMot;
           }
         }
 
         if (rawFrmt !== null) {
-          frmtScore = rawFrmt <= 20 ? Math.round(rawFrmt * 10) / 10 : Math.round((rawFrmt * 0.20) * 10) / 10;
+          frmtScore = (markRec.isFormative20 && rawFrmt <= 20)
+            ? Math.round(rawFrmt * 10) / 10
+            : Math.round((rawFrmt * 0.20) * 10) / 10;
         }
 
         // Raw exam component (80%):
-        let rawExam = (selectedTerm === 'BOT' || selectedTerm === 'MOT') ? null : eot;
+        let rawExam = (selectedTerm === 'BOT' || selectedTerm === 'MOT') ? null : effEot;
         if (rawExam !== null) {
           examScore = rawExam <= 80 && markRec.isRaw80 ? Math.round(rawExam * 10) / 10 : Math.round((rawExam * 0.80) * 10) / 10;
         }
@@ -260,20 +151,20 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
         } else if (examScore !== null) {
           calculatedScore = rawExam !== null ? Math.round(rawExam * 10) / 10 : Math.round(((examScore / 80) * 100) * 10) / 10;
         } else if (frmtScore !== null) {
-          calculatedScore = rawFrmt !== null && rawFrmt > 20 ? Math.round(rawFrmt * 10) / 10 : Math.round(((frmtScore / 20) * 100) * 10) / 10;
+          calculatedScore = (!markRec.isFormative20 && rawFrmt !== null) ? Math.round(rawFrmt * 10) / 10 : Math.round(((frmtScore / 20) * 100) * 10) / 10;
         }
       }
     } else {
       // Primary & A-Level: Weighted BOT/MOT/EOT
       if (selectedTerm === 'BOT') {
-        calculatedScore = bot;
+        calculatedScore = effBot;
       } else if (selectedTerm === 'MOT') {
-        calculatedScore = mot;
+        calculatedScore = effMot;
       } else if (selectedTerm === 'EOT') {
-        calculatedScore = eot;
+        calculatedScore = effEot;
       } else {
         // COMBINED (weighted)
-        calculatedScore = calculateWeightedFinalScore(bot, mot, eot, {
+        calculatedScore = calculateWeightedFinalScore(effBot, effMot, effEot, {
           bot: currentSchool.botWeight || 20,
           mot: currentSchool.motWeight || 20,
           eot: currentSchool.eotWeight || 60
@@ -295,7 +186,7 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
         const pGrade = getPrimaryGrade(calculatedScore);
         gradeObj = { ...pGrade, descriptorScore: '-', points: 0 };
       } else if (isALevelStudent) {
-        const isSub = sub.isSubsidiary || isGeneralPaper(sub) || isSubmath(sub) || (sub.name && sub.name.toLowerCase().includes('subsidiary'));
+        const isSub = isSubsidiarySubject(sub);
         const aGrade = getALevelSubjectGrade(calculatedScore, isSub);
         gradeObj = {
           ...aGrade,
@@ -305,14 +196,14 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
           remark: aGrade.remark || 'Pass'
         };
       } else {
-        // O-Level: Use New LSC (Lower Secondary Curriculum) Competency System
+        // O-Level: Use New NLSC (Lower Secondary Curriculum) Competency System
         const lscGrade = getOLevelNewCurriculumGrade(calculatedScore);
         gradeObj = {
           grade: lscGrade.grade,
           aggregate: lscGrade.descriptorScore,
           descriptorScore: lscGrade.descriptorScore,
           descriptor: lscGrade.descriptor,
-          points: 0,
+          points: lscGrade.points,
           remark: lscGrade.descriptor
         };
       }
@@ -392,7 +283,7 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
       grade: i.grade,
       points: i.points,
       finalScore: i.finalScore,
-      isSubsidiary: i.subject.isSubsidiary || isGeneralPaper(i.subject) || isSubmath(i.subject)
+      isSubsidiary: isSubsidiarySubject(i.subject)
     }));
     const ptsResult = calculateALevelPoints(aItems);
     summaryObj = {
@@ -401,7 +292,7 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
       summaryText: ptsResult.summary
     };
   } else {
-    // O-Level: Grade using New LSC (Competency) System
+    // O-Level: Grade using New NLSC (Competency) System
     const lscItems = subjectBreakdown.map(i => ({
       grade: i.grade,
       descriptorScore: i.descriptorScore,
@@ -411,7 +302,7 @@ export default function ReportCardView({ studentId, term: initialTerm = 'COMBINE
     summaryObj = {
       totalAggregate: lscResult.averageScore3,
       division: lscResult.summary,
-      summaryText: `Overall Competence: ${lscResult.descriptor} (Grade ${lscResult.overallGrade})`,
+      summaryText: `${lscResult.resultCode} · ${lscResult.descriptor} (Grade ${lscResult.overallGrade})`,
       lscResult
     };
   }
@@ -546,23 +437,6 @@ _Powered by Mpumuza Analytics Platform_`;
       : `https://wa.me/?text=${encoded}`;
 
     window.open(waUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  // Helper to clean subject name by stripping any level tags like (O-Level), (Principal A-Level), etc.
-  const cleanSubjectTitle = (name) => {
-    if (!name) return '';
-    return name
-      .replace(/\s*\((?:Principal\s+)?A-Level\)/gi, '')
-      .replace(/\s*\((?:Principal\s+)?O-Level\)/gi, '')
-      .replace(/\s*\(Primary\)/gi, '')
-      .replace(/\s*\(A\s*level\)/gi, '')
-      .replace(/\s*\(O\s*level\)/gi, '')
-      .replace(/\s*\(PLE\)/gi, '')
-      .replace(/\s*\(UCE\)/gi, '')
-      .replace(/\s*\(UACE\)/gi, '')
-      .replace(/\s*\(A-Level\s+GP\)/gi, '')
-      .replace(/\s*\(A-Level\)/gi, '')
-      .trim();
   };
 
   const getTermBadgeText = () => {
@@ -931,7 +805,7 @@ _Powered by Mpumuza Analytics Platform_`;
                         </th>
 
                         <th className="border border-blue-900 py-1.5 px-2 text-center w-16 text-xs" style={{ border: '1px solid #1e3a8a', padding: '6px 8px', textAlign: 'center', width: '64px', fontSize: '11.5px' }}>
-                          LSC Grade
+                          NLSC Grade
                         </th>
                         <th className="border border-blue-900 py-1.5 px-2.5 text-left w-24 text-xs" style={{ border: '1px solid #1e3a8a', padding: '6px 10px', textAlign: 'left', width: '100px', fontSize: '11.5px' }}>Remarks</th>
                         <th className="border border-blue-900 py-1.5 px-2.5 text-left w-28 text-xs" style={{ border: '1px solid #1e3a8a', padding: '6px 10px', textAlign: 'left', width: '115px', fontSize: '11.5px' }}>Teacher</th>
@@ -983,7 +857,7 @@ _Powered by Mpumuza Analytics Platform_`;
                       </tr>
                     ) : (
                       subjectBreakdown.map((row, idx) => {
-                        const twoPapers = isALevelStudent && !isGeneralPaper(row.subject) && !isSubmath(row.subject);
+                        const twoPapers = isALevelStudent && !isSubsidiarySubject(row.subject);
 
                         return (
                           <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'} style={{ backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f8fafc' }}>
@@ -1115,17 +989,25 @@ _Powered by Mpumuza Analytics Platform_`;
                                 ? 'text-emerald-800 bg-emerald-100'
                                 : row.grade === 'B' || row.grade?.startsWith('C')
                                   ? 'text-blue-800 bg-blue-100'
-                                  : row.grade === 'C' || row.grade?.startsWith('P')
-                                    ? 'text-emerald-900 bg-emerald-100'
-                                    : 'text-slate-700'
+                                  : row.grade === 'C' || row.grade === 'D' || row.grade === 'O' || row.grade?.startsWith('P')
+                                    ? 'text-amber-900 bg-amber-100'
+                                    : row.grade === 'E' || row.grade === 'F' || row.grade === 'F9'
+                                      ? 'text-rose-800 bg-rose-100'
+                                      : 'text-slate-700'
                                 }`}
                               style={{
                                 padding: '2px 7px',
                                 borderRadius: '4px',
                                 fontWeight: 900,
                                 fontSize: '12.5px',
-                                backgroundColor: row.grade === 'A' || row.grade === 'D1' || row.grade === 'D2' ? '#d1fae5' : row.grade === 'B' || row.grade?.startsWith('C') ? '#dbeafe' : '#dcfce7',
-                                color: row.grade === 'A' || row.grade === 'D1' || row.grade === 'D2' ? '#065f46' : row.grade === 'B' || row.grade?.startsWith('C') ? '#1e40af' : '#92400e',
+                                backgroundColor:
+                                  row.grade === 'A' || row.grade === 'D1' || row.grade === 'D2' ? '#d1fae5' :
+                                  row.grade === 'B' || row.grade?.startsWith('C') ? '#dbeafe' :
+                                  row.grade === 'E' || row.grade === 'F' || row.grade === 'F9' ? '#ffe4e6' : '#fef3c7',
+                                color:
+                                  row.grade === 'A' || row.grade === 'D1' || row.grade === 'D2' ? '#065f46' :
+                                  row.grade === 'B' || row.grade?.startsWith('C') ? '#1e40af' :
+                                  row.grade === 'E' || row.grade === 'F' || row.grade === 'F9' ? '#9f1239' : '#92400e',
                                 display: 'inline-block'
                               }}
                             >
@@ -1171,7 +1053,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     {isOLevelStudent
                       ? `${summaryObj.totalAggregate} / 3.0`
                       : isALevelStudent
-                        ? `${summaryObj.totalPoints} Pts`
+                        ? `${summaryObj.totalPoints} / 20 Pts`
                         : `${summaryObj.totalAggregate} Aggs`
                     }
                   </div>
@@ -1179,7 +1061,7 @@ _Powered by Mpumuza Analytics Platform_`;
 
                 <div className="bg-emerald-50 border border-emerald-600/30 p-1.5 rounded-lg text-center" style={{ backgroundColor: '#ecfdf5', border: '1px solid rgba(5, 150, 105, 0.35)', padding: '5px 8px', borderRadius: '8px', textAlign: 'center' }}>
                   <span className="text-[9.5px] font-extrabold uppercase text-emerald-800 tracking-wide block" style={{ fontSize: '9.5px', fontWeight: 800, textTransform: 'uppercase', color: '#065f46', display: 'block' }}>
-                    {isOLevelStudent ? 'COMPETENCY' : 'RESULT'}
+                    {isOLevelStudent ? 'NLSC RESULT' : 'RESULT'}
                   </span>
                   <div className="text-xs font-black text-emerald-900 font-outfit mt-0.5 truncate" style={{ fontSize: '12.5px', fontWeight: 900, color: '#064e3b', marginTop: '1px' }}>
                     {summaryObj.division}
@@ -1187,24 +1069,27 @@ _Powered by Mpumuza Analytics Platform_`;
                 </div>
               </div>
 
-              {/* Grading Scale Reference Guide (O-Level) */}
+              {/* Grading Scale Reference Guide (O-Level NLSC A-E) */}
               {isOLevelStudent && (
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs text-slate-700" style={{ backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '7px 10px', fontSize: '10px', color: '#334155' }}>
-                  <span className="font-extrabold text-slate-900 uppercase block mb-1 text-[10.5px]" style={{ fontWeight: 800, color: '#0f172a', textTransform: 'uppercase', display: 'block', marginBottom: '3px', fontSize: '14px' }}>
-                    LSC Grading Scale Reference:
+                  <span className="font-extrabold text-slate-900 uppercase block mb-1 text-[10.5px]" style={{ fontWeight: 800, color: '#0f172a', textTransform: 'uppercase', display: 'block', marginBottom: '3px', fontSize: '12px' }}>
+                    UNEB NLSC Achievement Scale (20% Formative + 80% Summative):
                   </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-calibri text-[13px]" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '6px', fontFamily: 'calibri', fontSize: '13px' }}>
-                    <div className="bg-white px-2 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-emerald-700" style={{ color: '#047857' }}>2.5 – 3.0: Grade A</strong> &bull; Outstanding
+                  <div className="grid grid-cols-5 gap-1 font-calibri text-[11px]" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '4px', fontFamily: 'calibri', fontSize: '11px' }}>
+                    <div className="bg-white px-1.5 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#047857' }}>A (80–100%)</strong><br />Exceptional (2.4–3.0)
                     </div>
-                    <div className="bg-white px-2 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-blue-700" style={{ color: '#1d4ed8' }}>1.5 – 2.4: Grade B</strong> &bull; Moderate
+                    <div className="bg-white px-1.5 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#1d4ed8' }}>B (70–79%)</strong><br />Outstanding (2.1–2.39)
                     </div>
-                    <div className="bg-white px-2 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-emerald-800" style={{ color: '#166534' }}>0.9 – 1.4: Grade C</strong> &bull; Basic
+                    <div className="bg-white px-1.5 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#0f766e' }}>C (60–69%)</strong><br />Satisfactory (1.8–2.09)
                     </div>
-                    <div className="bg-white px-2 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-rose-700" style={{ color: '#be123c' }}>0.0 – 0.8: Grade D</strong> &bull; Below Basic
+                    <div className="bg-white px-1.5 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#92400e' }}>D (50–59%)</strong><br />Basic (1.5–1.79)
+                    </div>
+                    <div className="bg-white px-1.5 py-1 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#be123c' }}>E (0–49%)</strong><br />Elementary (0–1.49)
                     </div>
                   </div>
                 </div>
@@ -1213,27 +1098,33 @@ _Powered by Mpumuza Analytics Platform_`;
               {/* A-Level UACE Grading Scale Reference */}
               {isALevelStudent && (
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs text-slate-700" style={{ backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '7px 10px', fontSize: '10px', color: '#334155' }}>
-                  <span className="font-extrabold text-slate-900 uppercase block mb-1 text-[14px]" style={{ fontWeight: 800, color: '#0f172a', textTransform: 'uppercase', display: 'block', marginBottom: '3px', fontSize: '14px' }}>
-                    A-Level Grading Scale Reference:
+                  <span className="font-extrabold text-slate-900 uppercase block mb-1 text-[12px]" style={{ fontWeight: 800, color: '#0f172a', textTransform: 'uppercase', display: 'block', marginBottom: '3px', fontSize: '12px' }}>
+                    UNEB UACE A-Level Grading Scale (Max 20 Points: 3 Principals × 6 + 2 Subsidiaries × 1):
                   </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono text-[13px] mb-0.5" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '5px', fontFamily: 'monospace', fontSize: '13px' }}>
-                    <div className="bg-white px-2 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-emerald-700" style={{ color: '#047857' }}>90 – 100% → A (5 pts)</strong> &bull; Principal Pass
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 font-mono text-[11px] mb-0.5" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '4px', fontFamily: 'monospace', fontSize: '11px' }}>
+                    <div className="bg-white px-1.5 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#047857' }}>80–100% → A (6)</strong> Principal
                     </div>
-                    <div className="bg-white px-2 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-emerald-600" style={{ color: '#059669' }}>75 – 89% → B (4 pts)</strong> &bull; Principal Pass
+                    <div className="bg-white px-1.5 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#059669' }}>70–79% → B (5)</strong> Principal
                     </div>
-                    <div className="bg-white px-2 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-blue-700" style={{ color: '#1d4ed8' }}>60 – 74% → C (3 pts)</strong> &bull; Principal Pass
+                    <div className="bg-white px-1.5 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#1d4ed8' }}>60–69% → C (4)</strong> Principal
                     </div>
-                    <div className="bg-white px-2 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-emerald-800" style={{ color: '#166534' }}>50 – 59% → D (2 pts)</strong> &bull; Principal Pass
+                    <div className="bg-white px-1.5 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#0f766e' }}>50–59% → D (3)</strong> Principal
                     </div>
-                    <div className="bg-white px-2 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
-                      <strong className="text-emerald-700" style={{ color: '#ea580c' }}>0 – 49% → E (1 pt)</strong> &bull; Pass E
+                    <div className="bg-white px-1.5 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#92400e' }}>40–49% → E (2)</strong> Principal
                     </div>
-                    <div className="bg-white px-2 py-0.5 rounded border border-indigo-200" style={{ backgroundColor: '#ffffff', padding: '3px 8px', borderRadius: '4px', border: '1px solid #c7d2fe' }}>
-                      <strong className="text-indigo-700" style={{ color: '#4338ca' }}>Subsidiaries:</strong> A = Pass (≥50%), E = Fail (&lt;50%)
+                    <div className="bg-white px-1.5 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#b45309' }}>35–39% → O (1)</strong> Sub Pass
+                    </div>
+                    <div className="bg-white px-1.5 py-0.5 rounded border border-slate-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
+                      <strong style={{ color: '#be123c' }}>0–34% → F (0)</strong> Fail
+                    </div>
+                    <div className="bg-white px-1.5 py-0.5 rounded border border-indigo-200" style={{ backgroundColor: '#ffffff', padding: '3px 6px', borderRadius: '4px', border: '1px solid #c7d2fe' }}>
+                      <strong style={{ color: '#4338ca' }}>Subs (GP/ICT/Mtc):</strong> O≥50%(1) F&lt;50%(0)
                     </div>
                   </div>
                 </div>

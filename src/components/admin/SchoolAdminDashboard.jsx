@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import Modal from '../common/Modal';
 import ReportCardView from '../reports/ReportCardView';
+import AoIReportView from '../reports/AoIReportView';
 import BatchReportCardView from '../reports/BatchReportCardView';
 import { downloadStudentTemplate, parseUploadedSpreadsheet } from '../../utils/excelHandler';
 import { generateUniqueParentPin } from '../../utils/pinGenerator';
@@ -98,7 +99,9 @@ export default function SchoolAdminDashboard() {
   const setIsMobileSidebarOpen = contextSetIsMobileSidebarOpen || setLocalIsMobileSidebarOpen;
 
   const [selectedStudentForReport, setSelectedStudentForReport] = useState(null);
+  const [selectedStudentForAoIReport, setSelectedStudentForAoIReport] = useState(null);
   const [batchClassForReport, setBatchClassForReport] = useState(null);
+  const [batchReportType, setBatchReportType] = useState('STANDARD');
   const [reportTerm, setReportTerm] = useState('COMBINED');
 
   // Filter items for current school tenant
@@ -538,11 +541,21 @@ _Powered by Mpumuza Analytics Platform_`;
     );
   }
 
+  if (selectedStudentForAoIReport) {
+    return (
+      <AoIReportView
+        studentId={selectedStudentForAoIReport}
+        onBack={() => setSelectedStudentForAoIReport(null)}
+      />
+    );
+  }
+
   if (batchClassForReport) {
     return (
       <BatchReportCardView
         classId={batchClassForReport}
         term={reportTerm}
+        reportType={batchReportType}
         onBack={() => setBatchClassForReport(null)}
       />
     );
@@ -898,6 +911,9 @@ _Powered by Mpumuza Analytics Platform_`;
                     <button onClick={() => setSelectedStudentForReport(std.id)} className="px-2.5 py-1.5 bg-emerald-50 text-emerald-900 border border-emerald-300 rounded-lg text-xs font-bold flex items-center space-x-1">
                       <Printer className="w-3.5 h-3.5" /><span>Report</span>
                     </button>
+                    <button onClick={() => setSelectedStudentForAoIReport(std.id)} className="px-2.5 py-1.5 bg-indigo-50 text-indigo-900 border border-indigo-300 rounded-lg text-xs font-bold flex items-center space-x-1">
+                      <FileText className="w-3.5 h-3.5" /><span>AoI</span>
+                    </button>
                     <button onClick={() => handleWhatsAppShareStudent(std)} className="p-1.5 bg-emerald-50 text-emerald-700 border border-emerald-300 rounded-lg">
                       <MessageCircle className="w-3.5 h-3.5" />
                     </button>
@@ -974,6 +990,9 @@ _Powered by Mpumuza Analytics Platform_`;
                           </button>
                           <button onClick={() => setSelectedStudentForReport(std.id)} className="px-3 py-1.5 bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100 rounded-lg text-xs font-bold transition-all flex items-center space-x-1">
                             <Printer className="w-3.5 h-3.5" /><span>Report</span>
+                          </button>
+                          <button onClick={() => setSelectedStudentForAoIReport(std.id)} title="Generate AoI 1–3 Continuous Assessment Report" className="px-2.5 py-1.5 bg-indigo-50 text-indigo-900 border border-indigo-300 hover:bg-indigo-100 rounded-lg text-xs font-bold transition-all flex items-center space-x-1">
+                            <FileText className="w-3.5 h-3.5" /><span>AoI</span>
                           </button>
                           <button onClick={() => handleWhatsAppShareStudent(std)} className="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg">
                             <MessageCircle className="w-3.5 h-3.5" />
@@ -1926,13 +1945,22 @@ _Powered by Mpumuza Analytics Platform_`;
                       <td className="p-3 font-semibold text-slate-800">{cls?.name || 'Class'}</td>
                       <td className="p-3 text-slate-600">{std.stream}</td>
                       <td className="p-3 text-right">
-                        <button
-                          onClick={() => setSelectedStudentForReport(std.id)}
-                          className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all ml-auto flex items-center space-x-1"
-                        >
-                          <Printer className="w-3.5 h-3.5" />
-                          <span>Generate {reportTerm} Report</span>
-                        </button>
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => setSelectedStudentForReport(std.id)}
+                            className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center space-x-1"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                            <span>{reportTerm} Report</span>
+                          </button>
+                          <button
+                            onClick={() => setSelectedStudentForAoIReport(std.id)}
+                            className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center space-x-1"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>AoI 1–3 Report</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -2244,7 +2272,19 @@ _Powered by Mpumuza Analytics Platform_`;
             <p className="mt-1">Generates report cards for all enrolled students in the selected class in a single batch print preview.</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Report Type</label>
+              <select
+                value={batchReportType}
+                onChange={(e) => setBatchReportType(e.target.value)}
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-900"
+              >
+                <option value="STANDARD">Standard Term Report Card</option>
+                <option value="AOI">AoI 1–3 Assessment Report</option>
+              </select>
+            </div>
+
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Select Target Class *</label>
               <select
@@ -2263,7 +2303,8 @@ _Powered by Mpumuza Analytics Platform_`;
               <select
                 value={batchTerm}
                 onChange={(e) => setBatchTerm(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-900"
+                disabled={batchReportType === 'AOI'}
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-900 disabled:opacity-50"
               >
                 <option value="COMBINED">COMBINED (BOT+MOT+EOT)</option>
                 <option value="EOT">EOT (End of Term)</option>
