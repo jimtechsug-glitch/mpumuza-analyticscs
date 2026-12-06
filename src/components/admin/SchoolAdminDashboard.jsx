@@ -4,6 +4,7 @@ import Modal from '../common/Modal';
 import ReportCardView from '../reports/ReportCardView';
 import BatchReportCardView from '../reports/BatchReportCardView';
 import { downloadStudentTemplate, parseUploadedSpreadsheet } from '../../utils/excelHandler';
+import { generateUniqueParentPin } from '../../utils/pinGenerator';
 import {
   Users,
   GraduationCap,
@@ -36,7 +37,8 @@ import {
   School,
   Save,
   MessageCircle,
-  Menu
+  Menu,
+  RefreshCw
 } from 'lucide-react';
 
 export default function SchoolAdminDashboard() {
@@ -199,7 +201,7 @@ export default function SchoolAdminDashboard() {
     stream: schoolClasses[0]?.streams?.[0] || 'North',
     combination: 'PCM / ICT',
     parentPhone: '',
-    parentPin: '1234',
+    parentPin: '',
     house: 'Main',
     photoUrl: '',
     feeRequiredUGX: 1200000,
@@ -213,7 +215,7 @@ export default function SchoolAdminDashboard() {
     stream: '',
     combination: '',
     parentPhone: '',
-    parentPin: '1234',
+    parentPin: '',
     house: '',
     photoUrl: '',
     feeRequiredUGX: 1200000,
@@ -352,6 +354,24 @@ export default function SchoolAdminDashboard() {
   };
 
 
+  const handleOpenNewStudentModal = () => {
+    setStudentForm({
+      name: '',
+      lin: '',
+      gender: 'M',
+      classId: schoolClasses[0]?.id || '',
+      stream: schoolClasses[0]?.streams?.[0] || 'North',
+      combination: 'PCM / ICT',
+      parentPhone: '',
+      parentPin: generateUniqueParentPin(students),
+      house: 'Main',
+      photoUrl: '',
+      feeRequiredUGX: 1200000,
+      feePaidUGX: 1200000
+    });
+    setIsStudentModalOpen(true);
+  };
+
   const handleCreateStudent = (e) => {
     e.preventDefault();
     if (!studentForm.name) return;
@@ -364,7 +384,7 @@ export default function SchoolAdminDashboard() {
       classId: targetClassId,
       stream: studentForm.stream || selectedCls?.streams?.[0] || 'North',
       combination: isALevel ? (studentForm.combination || 'PCM / ICT') : '',
-      parentPin: studentForm.parentPin ? studentForm.parentPin.trim() : '1234',
+      parentPin: studentForm.parentPin ? studentForm.parentPin.trim() : generateUniqueParentPin(students),
       schoolId: currentSchool.id
     });
     setIsStudentModalOpen(false);
@@ -376,7 +396,7 @@ export default function SchoolAdminDashboard() {
       stream: schoolClasses[0]?.streams?.[0] || 'North',
       combination: 'PCM / ICT',
       parentPhone: '',
-      parentPin: '1234',
+      parentPin: generateUniqueParentPin(students),
       house: 'Main',
       photoUrl: '',
       feeRequiredUGX: 1200000,
@@ -394,7 +414,7 @@ export default function SchoolAdminDashboard() {
       stream: std.stream || '',
       combination: std.combination || '',
       parentPhone: std.parentPhone || '',
-      parentPin: std.parentPin || '1234',
+      parentPin: std.parentPin || generateUniqueParentPin(students),
       house: std.house || '',
       photoUrl: std.photoUrl || std.passportPhoto || '',
       feeRequiredUGX: std.feeRequiredUGX !== undefined ? std.feeRequiredUGX : 1200000,
@@ -435,7 +455,7 @@ export default function SchoolAdminDashboard() {
 Dear Parent/Guardian,
 Official Term Performance Report for *${std.name}* (LIN: ${std.lin}) is now available.
 
-🔑 *Parent Portal PIN:* ${std.parentPin || '1234'}
+🔑 *Parent Portal PIN:* ${std.parentPin || 'Not Set'}
 💰 *${balanceText}*
 📅 *Next Term Commences:* 14/09/2026
 
@@ -560,7 +580,7 @@ _Powered by Mpumuza Analytics Platform_`;
 
           <div className="flex flex-wrap gap-3">
             <button
-              onClick={() => setIsStudentModalOpen(true)}
+              onClick={handleOpenNewStudentModal}
               className="px-5 py-3 bg-white text-slate-900 hover:bg-slate-100 rounded-xl text-sm font-bold transition-all flex items-center space-x-2 shadow-sm"
             >
               <UserPlus className="w-5 h-5 text-emerald-700" />
@@ -637,7 +657,7 @@ _Powered by Mpumuza Analytics Platform_`;
         </button>
 
         <button
-          onClick={() => setIsStudentModalOpen(true)}
+          onClick={handleOpenNewStudentModal}
           className="p-2.5 bg-emerald-600 text-white rounded-xl shadow-xs active:scale-95 flex items-center justify-center shrink-0"
           title="Enroll Student"
         >
@@ -657,7 +677,7 @@ _Powered by Mpumuza Analytics Platform_`;
               Quick School Actions
             </span>
             <button
-              onClick={() => setIsStudentModalOpen(true)}
+              onClick={handleOpenNewStudentModal}
               className="w-full px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-between shadow-sm group"
             >
               <div className="flex items-center space-x-2">
@@ -810,7 +830,7 @@ _Powered by Mpumuza Analytics Platform_`;
             </div>
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={() => setIsStudentModalOpen(true)}
+                onClick={handleOpenNewStudentModal}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 border border-slate-300"
               >
                 <Plus className="w-4 h-4 text-emerald-700" />
@@ -867,7 +887,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     </div>
                     <div>
                       <span className="text-slate-400 font-bold uppercase text-xs block">Parent PIN</span>
-                      <span className="font-mono font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">{std.parentPin || '1234'}</span>
+                      <span className="font-mono font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">{std.parentPin || '—'}</span>
                     </div>
                   </div>
 
@@ -934,7 +954,7 @@ _Powered by Mpumuza Analytics Platform_`;
                       </td>
                       <td className="p-3">
                         <span className="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-50 text-emerald-950 border border-emerald-300 inline-flex items-center space-x-1">
-                          <Lock className="w-3 h-3 text-emerald-700" /><span>{std.parentPin || '1234'}</span>
+                          <Lock className="w-3 h-3 text-emerald-700" /><span>{std.parentPin || '—'}</span>
                         </span>
                       </td>
                       <td className="p-3">
@@ -2669,14 +2689,24 @@ _Powered by Mpumuza Analytics Platform_`;
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Parent Access PIN *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. 1234"
-                    value={studentForm.parentPin}
-                    onChange={(e) => setStudentForm({ ...studentForm, parentPin: e.target.value })}
-                    className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-900 font-mono font-bold"
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      required
+                      placeholder="Auto-generated unique PIN"
+                      value={studentForm.parentPin}
+                      onChange={(e) => setStudentForm({ ...studentForm, parentPin: e.target.value })}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-900 font-mono font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setStudentForm({ ...studentForm, parentPin: generateUniqueParentPin(students) })}
+                      title="Generate unique random PIN"
+                      className="p-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-xl shrink-0 transition-colors"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -2927,14 +2957,27 @@ _Powered by Mpumuza Analytics Platform_`;
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">Parent Secret PIN *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. 1234"
-                      value={editStudentForm.parentPin}
-                      onChange={(e) => setEditStudentForm({ ...editStudentForm, parentPin: e.target.value })}
-                      className="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-emerald-600"
-                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Unique 4-digit PIN"
+                        value={editStudentForm.parentPin}
+                        onChange={(e) => setEditStudentForm({ ...editStudentForm, parentPin: e.target.value })}
+                        className="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-emerald-600"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEditStudentForm({
+                          ...editStudentForm,
+                          parentPin: generateUniqueParentPin(students.filter(s => s.id !== editingStudent?.id))
+                        })}
+                        title="Generate new unique random PIN"
+                        className="p-2.5 bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-xl shrink-0 transition-colors"
+                      >
+                        <RefreshCw className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">Parent Phone (SMS)</label>

@@ -20,12 +20,12 @@ import {
 } from 'lucide-react';
 
 export default function PortalLoginPage({ onBackToHome }) {
-  const { login, parentLogin } = useAuth();
+  const { login, parentLogin, students } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [parentLin, setParentLin] = useState('LIN-2026-S01');
-  const [parentPin, setParentPin] = useState('1234');
+  const [parentLin, setParentLin] = useState('');
+  const [parentPin, setParentPin] = useState('');
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('quick'); // 'quick', 'staff', 'parent'
 
@@ -60,9 +60,12 @@ export default function PortalLoginPage({ onBackToHome }) {
     }
   };
 
-  const handleQuickParent = (demoLin, demoPin) => {
+  const handleQuickParent = (demoLin, fallbackPin) => {
     setError(null);
-    const result = parentLogin(demoLin, demoPin);
+    const liveStudent = (students || []).find(
+      s => s.lin && String(s.lin).trim().toLowerCase() === String(demoLin).trim().toLowerCase()
+    );
+    const result = parentLogin(demoLin, liveStudent?.parentPin || fallbackPin);
     if (!result?.success) {
       setError(result?.message || 'Failed to access learner profile.');
     }
@@ -249,7 +252,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                 {/* 5. Parent Learner Portal (Secondary) */}
                 <button
                   type="button"
-                  onClick={() => handleQuickParent('LIN-2026-S01', '1234')}
+                  onClick={() => handleQuickParent('LIN-2026-S01', '6148')}
                   className="p-4 sm:p-5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
                 >
                   <div className="min-w-0 pr-3">
@@ -265,7 +268,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                 {/* 6. Parent Learner Portal (Primary) */}
                 <button
                   type="button"
-                  onClick={() => handleQuickParent('LIN-2026-P01', '1234')}
+                  onClick={() => handleQuickParent('LIN-2026-P01', '4829')}
                   className="p-4 sm:p-5 bg-slate-50 border border-slate-200 hover:border-emerald-500 rounded-2xl text-left transition-all group flex items-center justify-between shadow-xs hover:bg-emerald-50/40"
                 >
                   <div className="min-w-0 pr-3">
@@ -371,7 +374,7 @@ export default function PortalLoginPage({ onBackToHome }) {
                   type="password"
                   required
                   maxLength={6}
-                  placeholder="e.g. 1234"
+                  placeholder="Enter unique PIN assigned by school"
                   value={parentPin}
                   onChange={(e) => setParentPin(e.target.value)}
                   className="w-full bg-white border border-slate-300 rounded-2xl px-5 py-3.5 text-base text-slate-900 focus:outline-none focus:border-emerald-500 transition-colors font-mono"

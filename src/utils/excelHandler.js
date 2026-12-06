@@ -76,7 +76,8 @@ export function parseUploadedSpreadsheet(file, availableSubjects = []) {
         const linIdx = headers.findIndex(h => /lin/i.test(h));
         const nameIdx = headers.findIndex(h => /name/i.test(h));
         const genderIdx = headers.findIndex(h => /gender/i.test(h));
-        const phoneIdx = headers.findIndex(h => /phone|parent/i.test(h));
+        const phoneIdx = headers.findIndex(h => /phone|parent/i.test(h) && !/pin/i.test(h));
+        const pinIdx = headers.findIndex(h => /pin/i.test(h));
 
         if (nameIdx === -1) {
           resolve({
@@ -98,12 +99,13 @@ export function parseUploadedSpreadsheet(file, availableSubjects = []) {
           const lin = linIdx !== -1 && row[linIdx] ? String(row[linIdx]).trim() : `LIN-${Date.now().toString().slice(-4)}-${r}`;
           const gender = genderIdx !== -1 && row[genderIdx] ? String(row[genderIdx]).trim().toUpperCase().charAt(0) : 'M';
           const parentPhone = phoneIdx !== -1 && row[phoneIdx] ? String(row[phoneIdx]).trim() : '';
+          const parentPin = pinIdx !== -1 && row[pinIdx] ? String(row[pinIdx]).trim() : '';
 
           // Parse marks for subjects found in headers
           const marks = {};
           
           headers.forEach((h, colIdx) => {
-            if ([linIdx, nameIdx, genderIdx, phoneIdx].includes(colIdx)) return;
+            if ([linIdx, nameIdx, genderIdx, phoneIdx, pinIdx].includes(colIdx)) return;
             const val = row[colIdx];
             if (val !== undefined && val !== null && val !== '') {
               const numVal = Number(val);
@@ -119,6 +121,7 @@ export function parseUploadedSpreadsheet(file, availableSubjects = []) {
             name: studentName,
             gender: ['M', 'F'].includes(gender) ? gender : 'M',
             parentPhone,
+            parentPin,
             marks
           });
         }

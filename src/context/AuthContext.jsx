@@ -13,6 +13,12 @@ import {
 import * as db from '../lib/db';
 import { seedDatabaseIfEmpty } from '../utils/seedDatabase';
 import { sendSMSBroadcast } from '../utils/smsHandler';
+import {
+  collectUsedPins,
+  ensureUniqueStudentPins,
+  generateUniqueParentPin,
+  isWeakOrMissingPin,
+} from '../utils/pinGenerator';
 
 const AuthContext = createContext();
 
@@ -91,7 +97,15 @@ export function AuthProvider({ children }) {
       if (usersData && usersData.length > 0) setUsers(usersData);
       if (classesData && classesData.length > 0) setClasses(classesData);
       if (subjectsData && subjectsData.length > 0) setSubjects(subjectsData);
-      if (studentsData && studentsData.length > 0) setStudents(studentsData);
+      if (studentsData && studentsData.length > 0) {
+        const { students: normalizedStudents, updatedStudents } = ensureUniqueStudentPins(studentsData);
+        setStudents(normalizedStudents);
+        if (updatedStudents.length > 0) {
+          Promise.all(updatedStudents.map(s => db.upsertStudent(s))).catch(err =>
+            console.warn('[AuthContext] PIN sync backfill failed:', err.message)
+          );
+        }
+      }
       if (marksData && marksData.length > 0) setMarks(marksData);
       if (auditLogsData && auditLogsData.length > 0) setAuditLogs(auditLogsData);
       if (smsLogsData && smsLogsData.length > 0) setSmsLogs(smsLogsData);
@@ -114,7 +128,7 @@ export function AuthProvider({ children }) {
   const [users,     setUsers]     = useState(() => getStored(STORAGE_KEYS.USERS, INITIAL_USERS));
   const [classes,   setClasses]   = useState(() => getStored(STORAGE_KEYS.CLASSES, INITIAL_CLASSES));
   const [subjects,  setSubjects]  = useState(() => getStored(STORAGE_KEYS.SUBJECTS, INITIAL_SUBJECTS));
-  const [students,  setStudents]  = useState(() => getStored(STORAGE_KEYS.STUDENTS, INITIAL_STUDENTS));
+  const [students,  setStudents]  = useState(() => ensureUniqueStudentPins(getStored(STORAGE_KEYS.STUDENTS, INITIAL_STUDENTS)).students);
   const [marks,     setMarks]     = useState(() => getStored(STORAGE_KEYS.MARKS, INITIAL_MARKS));
   const [auditLogs, setAuditLogs] = useState(() => getStored(STORAGE_KEYS.AUDIT_LOGS, INITIAL_AUDIT_LOGS));
   const [smsLogs,   setSmsLogs]   = useState(() => getStored(STORAGE_KEYS.SMS_LOGS, INITIAL_SMS_LOGS));
@@ -178,7 +192,15 @@ export function AuthProvider({ children }) {
         if (usersData && usersData.length > 0) setUsers(usersData);
         if (classesData && classesData.length > 0) setClasses(classesData);
         if (subjectsData && subjectsData.length > 0) setSubjects(subjectsData);
-        if (studentsData && studentsData.length > 0) setStudents(studentsData);
+        if (studentsData && studentsData.length > 0) {
+          const { students: normalizedStudents, updatedStudents } = ensureUniqueStudentPins(studentsData);
+          setStudents(normalizedStudents);
+          if (updatedStudents.length > 0) {
+            Promise.all(updatedStudents.map(s => db.upsertStudent(s))).catch(err =>
+              console.warn('[AuthContext] PIN backfill failed:', err.message)
+            );
+          }
+        }
         if (marksData && marksData.length > 0) setMarks(marksData);
         if (auditLogsData && auditLogsData.length > 0) setAuditLogs(auditLogsData);
         if (smsLogsData && smsLogsData.length > 0) setSmsLogs(smsLogsData);
@@ -311,13 +333,13 @@ export function AuthProvider({ children }) {
 
     // 1. Search students in state
     let foundStudent = students.find(
-      s => s.lin && String(s.lin).trim().toLowerCase() === cleanLin && String(s.parentPin || '1234').trim() === cleanPin
+      s => s.lin && String(s.lin).trim().toLowerCase() === cleanLin && s.parentPin && String(s.parentPin).trim() === cleanPin
     );
 
     // 2. Demo student fallback
     if (!foundStudent) {
       foundStudent = INITIAL_STUDENTS.find(
-        s => s.lin && String(s.lin).trim().toLowerCase() === cleanLin && String(s.parentPin || '1234').trim() === cleanPin
+        s => s.lin && String(s.lin).trim().toLowerCase() === cleanLin && s.parentPin && String(s.parentPin).trim() === cleanPin
       );
       if (foundStudent) {
         setStudents(prev => {
@@ -684,6 +706,12 @@ export function AuthProvider({ children }) {
   };
 
   const addStudent = async (studentData) => {
+    const usedPins = collectUsedPins(students);
+    const requestedPin = studentData.parentPin ? String(studentData.parentPin).trim() : '';
+    const assignedPin = (!isWeakOrMissingPin(requestedPin) && !usedPins.has(requestedPin))
+      ? requestedPin
+      : generateUniqueParentPin(usedPins);
+
     const newStd = {
       id: `std-${Date.now()}`,
       schoolId: studentData.schoolId || currentSchool.id,
@@ -694,7 +722,7 @@ export function AuthProvider({ children }) {
       stream: studentData.stream || 'A',
       combination: studentData.combination || '',
       parentPhone: studentData.parentPhone || '',
-      parentPin: studentData.parentPin ? String(studentData.parentPin).trim() : '1234',
+      parentPin: assignedPin,
       house: studentData.house || 'Main',
       feeRequiredUGX: Number(studentData.feeRequiredUGX) || 1200000,
       feePaidUGX: Number(studentData.feePaidUGX) || 1200000,
@@ -718,10 +746,15 @@ export function AuthProvider({ children }) {
   const updateStudent = async (studentId, studentData) => {
     const target = students.find(s => s.id === studentId);
     if (!target) return null;
+    const usedPins = collectUsedPins(students.filter(s => s.id !== studentId));
+    const candidatePin = studentData.parentPin !== undefined ? String(studentData.parentPin).trim() : target.parentPin;
+    const resolvedPin = candidatePin && !usedPins.has(candidatePin)
+      ? candidatePin
+      : generateUniqueParentPin(usedPins);
     const updated = {
       ...target,
       ...studentData,
-      parentPin: studentData.parentPin !== undefined ? String(studentData.parentPin).trim() : target.parentPin,
+      parentPin: resolvedPin,
     };
     let saved = updated;
     try {
@@ -731,7 +764,7 @@ export function AuthProvider({ children }) {
     }
     setStudents(prev => prev.map(s => s.id === studentId ? saved : s));
     addAuditLog('UPDATE_STUDENT', 'STUDENT_MGMT',
-      `Updated particulars for ${saved.name} (LIN: ${saved.lin}, Parent PIN: ${saved.parentPin || '1234'})`);
+      `Updated particulars for ${saved.name} (LIN: ${saved.lin}, Parent PIN: ${saved.parentPin})`);
     return saved;
   };
 
@@ -842,24 +875,33 @@ export function AuthProvider({ children }) {
   };
 
   const addBulkStudents = async (bulkList, classId, stream) => {
-    const newStudents = bulkList.map((item, idx) => ({
-      id: `std-bulk-${Date.now()}-${idx}`,
-      schoolId: currentSchool.id,
-      lin: item.lin || `LIN-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-      name: item.name,
-      gender: item.gender || 'M',
-      classId,
-      stream: stream || 'A',
-      parentPhone: item.parentPhone || '',
-      parentPin: '1234',
-      house: item.house || 'General',
-      feeRequiredUGX: 1200000,
-      feePaidUGX: 1200000,
-      feeBalanceUGX: 0,
-      feeOverride: false,
-      daysPresent: 90,
-      totalSchoolDays: 90,
-    }));
+    const usedPins = collectUsedPins(students);
+    const newStudents = bulkList.map((item, idx) => {
+      const candidatePin = item.parentPin ? String(item.parentPin).trim() : '';
+      const assignedPin = (!isWeakOrMissingPin(candidatePin) && !usedPins.has(candidatePin))
+        ? candidatePin
+        : generateUniqueParentPin(usedPins);
+      usedPins.add(assignedPin);
+
+      return {
+        id: `std-bulk-${Date.now()}-${idx}`,
+        schoolId: currentSchool.id,
+        lin: item.lin || `LIN-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+        name: item.name,
+        gender: item.gender || 'M',
+        classId,
+        stream: stream || 'A',
+        parentPhone: item.parentPhone || '',
+        parentPin: assignedPin,
+        house: item.house || 'General',
+        feeRequiredUGX: 1200000,
+        feePaidUGX: 1200000,
+        feeBalanceUGX: 0,
+        feeOverride: false,
+        daysPresent: 90,
+        totalSchoolDays: 90,
+      };
+    });
 
     let saved = newStudents;
     try {
