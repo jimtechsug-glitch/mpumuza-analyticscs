@@ -120,3 +120,57 @@ export function normalizeAoiTo3(rawVal, aoiIsOutOf3 = true) {
   }
   return Math.round(num * 100) / 100;
 }
+
+const A_LEVEL_LETTER_RULES = [
+  { test: (n, c) => n.includes('physics') || c === 'p510', letter: 'P' },
+  { test: (n, c) => n.includes('chemistry') || c === 'p525', letter: 'C' },
+  { test: (n, c) => n.includes('biology') || c === 'p530', letter: 'B' },
+  { test: (n, c) => (n.includes('math') && !isSubmath({ name: n, code: c })) || c === 'p425', letter: 'M' },
+  { test: (n, c) => n.includes('economics') || c === 'p220', letter: 'E' },
+  { test: (n, c) => n.includes('entrepreneurship') || c === 'p230', letter: 'E' },
+  { test: (n, c) => n.includes('history') || c === 'p210', letter: 'H' },
+  { test: (n, c) => n.includes('geography') || c === 'p250', letter: 'G' },
+  { test: (n, c) => n.includes('literature') || c === 'p310', letter: 'L' },
+  { test: (n, c) => n.includes('luganda') || c === 'p360', letter: 'L' },
+  { test: (n, c) => n.includes('divinity') || n.includes('christian') || c === 'p245', letter: 'D' },
+  { test: (n, c) => n.includes('islam') || n.includes('ire') || c === 'p235', letter: 'I' },
+  { test: (n, c) => n.includes('agriculture') || n.includes('art') || c === 'p515' || c === 'p610', letter: 'A' },
+  { test: (n, c) => n.includes('kiswahili') || c === 'p320', letter: 'K' },
+  { test: (n, c) => n.includes('french') || c === 'p330', letter: 'F' },
+];
+
+/**
+ * Determines whether a student offers the given subject.
+ * Respects explicit `student.offeredSubjects`, existing saved marks, and A-Level combinations (e.g. PCM / ICT).
+ */
+export function doesStudentOfferSubject(student, subject, isClassALevel = false, existingMarks = []) {
+  if (!student || !subject) return true;
+
+  if (Array.isArray(existingMarks) && existingMarks.some(m => m.studentId === student.id && m.subjectId === subject.id)) {
+    return true;
+  }
+
+  if (Array.isArray(student.offeredSubjects) && student.offeredSubjects.length > 0) {
+    return student.offeredSubjects.includes(subject.id) || student.offeredSubjects.includes(subject.code);
+  }
+
+  if (!isClassALevel) return true;
+
+  if (isGeneralPaper(subject)) return true;
+
+  const combo = String(student.combination || '').trim().toUpperCase();
+  if (!combo) return true;
+
+  if (isSubICT(subject)) return combo.includes('ICT');
+  if (isSubmath(subject)) return combo.includes('SUBMATH') || combo.includes('SUB MATH');
+
+  const principalPart = (combo.split('/')[0] || '').replace(/[^A-Z]/g, '');
+  if (!principalPart) return true;
+
+  const subName = (subject.name || '').toLowerCase();
+  const subCode = (subject.code || '').toLowerCase();
+  const rule = A_LEVEL_LETTER_RULES.find(r => r.test(subName, subCode));
+  if (!rule) return true;
+
+  return principalPart.includes(rule.letter);
+}

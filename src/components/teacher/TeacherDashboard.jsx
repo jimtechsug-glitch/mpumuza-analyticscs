@@ -13,6 +13,7 @@ import {
   generateHeadTeacherRemark
 } from '../../utils/unebGrading';
 import { downloadClassMarksTemplate, parseMarksSpreadsheet } from '../../utils/excelHandler';
+import { doesStudentOfferSubject } from '../../utils/reportHelpers';
 import AoIReportView from '../reports/AoIReportView';
 import {
   Save,
@@ -44,7 +45,8 @@ import {
   X,
   DownloadCloud,
   Menu,
-  Printer
+  Printer,
+  Search
 } from 'lucide-react';
 
 export default function TeacherDashboard() {
@@ -80,7 +82,10 @@ export default function TeacherDashboard() {
   const [selectedSubjectId, setSelectedSubjectId] = useState(schoolSubjects[0]?.id || '');
   const [analyticsSubjectId, setAnalyticsSubjectId] = useState(schoolSubjects[0]?.id || '');
 
-  // Local grid marks state for fast tabular entry (keyed by subjectId for selected student)
+  // Local grid marks state for fast tabular entry (bySubject keyed by studentId; byStudent keyed by subjectId)
+  const [marksViewMode, setMarksViewMode] = useState('bySubject'); // 'bySubject' | 'byStudent'
+  const [studentSearchQuery, setStudentSearchQuery] = useState('');
+  const [subjectGridData, setSubjectGridData] = useState({});
   const [gridData, setGridData] = useState({});
   const [savedSuccess, setSavedSuccess] = useState(false);
 
@@ -190,8 +195,58 @@ export default function TeacherDashboard() {
   // Helper: check if a subject needs Paper 1 & 2 entry (all A-Level principals except subsidiaries GP/Submath/Sub-ICT)
   const isSubjectTwoPapers = (sub) => isClassALevel && !isSubsidiarySubject(sub);
 
-  // Active subject used only for analytics tab
+  // Active subjects for Mark Entry, NCDC AoI, and Analytics
+  const activeMarkSubject = availableSubjects.find(s => s.id === selectedSubjectId) || availableSubjects[0] || null;
+  const activeNcdcSubject = availableSubjects.find(s => s.id === ncdcSubjectId) || availableSubjects[0] || null;
   const activeSubject = schoolSubjects.find(s => s.id === analyticsSubjectId);
+
+  const matchesSearchQuery = (stu, query) => {
+    const q = (query || '').trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (stu.name || '').toLowerCase().includes(q) ||
+      (stu.lin || '').toLowerCase().includes(q) ||
+      (stu.combination || '').toLowerCase().includes(q)
+    );
+  };
+
+  const offeringMarkStudents = activeMarkSubject
+    ? enrolledStudents.filter(stu => doesStudentOfferSubject(stu, activeMarkSubject, isClassALevel, marks))
+    : enrolledStudents;
+  const filteredMarkStudents = offeringMarkStudents.filter(stu => matchesSearchQuery(stu, studentSearchQuery));
+
+  const offeringNcdcStudents = activeNcdcSubject
+    ? enrolledStudents.filter(stu => doesStudentOfferSubject(stu, activeNcdcSubject, isClassALevel, marks))
+    : enrolledStudents;
+  const filteredNcdcStudents = offeringNcdcStudents.filter(stu => matchesSearchQuery(stu, studentSearchQuery));
+
+  const mapMarkRecordToGridRow = (existing = {}) => ({
+    bot:  existing.bot  !== undefined && existing.bot  !== null ? existing.bot  : '',
+    mot:  existing.mot  !== undefined && existing.mot  !== null ? existing.mot  : '',
+    eot:  existing.eot  !== undefined && existing.eot  !== null ? existing.eot  : '',
+    bot1: existing.bot1 !== undefined && existing.bot1 !== null ? existing.bot1 : '',
+    bot2: existing.bot2 !== undefined && existing.bot2 !== null ? existing.bot2 : '',
+    mot1: existing.mot1 !== undefined && existing.mot1 !== null ? existing.mot1 : '',
+    mot2: existing.mot2 !== undefined && existing.mot2 !== null ? existing.mot2 : '',
+    eot1: existing.eot1 !== undefined && existing.eot1 !== null ? existing.eot1 : '',
+    eot2: existing.eot2 !== undefined && existing.eot2 !== null ? existing.eot2 : '',
+    aoi1: existing.aoi1 !== undefined && existing.aoi1 !== null ? existing.aoi1 : '',
+    aoi2: existing.aoi2 !== undefined && existing.aoi2 !== null ? existing.aoi2 : '',
+    aoi3: existing.aoi3 !== undefined && existing.aoi3 !== null ? existing.aoi3 : '',
+    comment: existing.comment || ''
+  });
+
+  // Load existing marks for selected subject across all offering students
+  useEffect(() => {
+    if (!activeMarkSubject) return;
+    const nextSubjectGrid = {};
+    offeringMarkStudents.forEach(stu => {
+      const existing = marks.find(m => m.studentId === stu.id && m.subjectId === activeMarkSubject.id) || {};
+      nextSubjectGrid[stu.id] = mapMarkRecordToGridRow(existing);
+    });
+    setSubjectGridData(nextSubjectGrid);
+    setSavedSuccess(false);
+  }, [selectedSubjectId, selectedClassId, selectedStream, students, marks]);
 
   // Load existing marks into local grid state (keyed by subjectId for selected student)
   useEffect(() => {
@@ -199,21 +254,7 @@ export default function TeacherDashboard() {
     const newGrid = {};
     availableSubjects.forEach(sub => {
       const existing = marks.find(m => m.studentId === selectedStudentId && m.subjectId === sub.id) || {};
-      newGrid[sub.id] = {
-        bot:  existing.bot  !== undefined && existing.bot  !== null ? existing.bot  : '',
-        mot:  existing.mot  !== undefined && existing.mot  !== null ? existing.mot  : '',
-        eot:  existing.eot  !== undefined && existing.eot  !== null ? existing.eot  : '',
-        bot1: existing.bot1 !== undefined && existing.bot1 !== null ? existing.bot1 : '',
-        bot2: existing.bot2 !== undefined && existing.bot2 !== null ? existing.bot2 : '',
-        mot1: existing.mot1 !== undefined && existing.mot1 !== null ? existing.mot1 : '',
-        mot2: existing.mot2 !== undefined && existing.mot2 !== null ? existing.mot2 : '',
-        eot1: existing.eot1 !== undefined && existing.eot1 !== null ? existing.eot1 : '',
-        eot2: existing.eot2 !== undefined && existing.eot2 !== null ? existing.eot2 : '',
-        aoi1: existing.aoi1 !== undefined && existing.aoi1 !== null ? existing.aoi1 : '',
-        aoi2: existing.aoi2 !== undefined && existing.aoi2 !== null ? existing.aoi2 : '',
-        aoi3: existing.aoi3 !== undefined && existing.aoi3 !== null ? existing.aoi3 : '',
-        comment: existing.comment || ''
-      };
+      newGrid[sub.id] = mapMarkRecordToGridRow(existing);
     });
     setGridData(newGrid);
     setSavedSuccess(false);
@@ -350,22 +391,74 @@ export default function TeacherDashboard() {
     setTimeout(() => setRemarksSavedFeedback(null), 5000);
   };
 
-  // 1-Click Auto-Fill Subject Teacher Remarks for Active Student Grid
-  const handleAutoGenerateSubjectRemarks = () => {
-    setGridData(prev => {
-      const next = { ...prev };
-      availableSubjects.forEach(sub => {
-        const rec = next[sub.id] || {};
-        const score = calculateWeightedFinalScore(rec.bot, rec.mot, rec.eot, {
+  const computeRowMetrics = (data = {}, sub) => {
+    const twoPapers = isSubjectTwoPapers(sub);
+    const toNum = (v) => (v !== '' && v !== null && v !== undefined && !isNaN(Number(v)) ? Number(v) : null);
+
+    let botVal = null, motVal = null, eotVal = null;
+    if (twoPapers) {
+      const b1 = toNum(data.bot1), b2 = toNum(data.bot2);
+      const m1 = toNum(data.mot1), m2 = toNum(data.mot2);
+      const e1 = toNum(data.eot1), e2 = toNum(data.eot2);
+      botVal = (b1 !== null && b2 !== null) ? (b1 + b2) / 2 : (b1 ?? b2);
+      motVal = (m1 !== null && m2 !== null) ? (m1 + m2) / 2 : (m1 ?? m2);
+      eotVal = (e1 !== null && e2 !== null) ? (e1 + e2) / 2 : (e1 ?? e2);
+    } else {
+      botVal = toNum(data.bot);
+      motVal = toNum(data.mot);
+      eotVal = toNum(data.eot);
+    }
+
+    const aois = [data.aoi1, data.aoi2, data.aoi3].filter(v => v !== '' && v !== null && v !== undefined);
+    const finalScore = (isClassOLevel && aois.length > 0)
+      ? calculateNCDCContinuousAssessment(aois, eotVal, true).compositeScore100
+      : calculateWeightedFinalScore(botVal, motVal, eotVal, {
           bot: currentSchool.botWeight || 20,
           mot: currentSchool.motWeight || 20,
           eot: currentSchool.eotWeight || 60
         });
-        const smartRemark = generateSubjectRemark(score ?? 65, sub.name, currentClass?.level || 'O-Level');
-        next[sub.id] = { ...rec, comment: smartRemark };
+
+    let liveGrade = '-';
+    if (finalScore !== null) {
+      if (isClassPrimary || currentSchool.levelType === 'PRIMARY') {
+        liveGrade = getPrimaryGrade(finalScore).grade;
+      } else if (isClassALevel || currentSchool.levelType === 'ALEVEL') {
+        liveGrade = getALevelSubjectGrade(finalScore, isSubsidiarySubject(sub)).grade;
+      } else {
+        liveGrade = currentSchool.useNewCurriculum !== false
+          ? getOLevelNewCurriculumGrade(finalScore).grade
+          : getOLevelClassicGrade(finalScore).grade;
+      }
+    }
+
+    return { twoPapers, botVal, motVal, eotVal, finalScore, liveGrade };
+  };
+
+  // 1-Click Auto-Fill Subject Teacher Remarks
+  const handleAutoGenerateSubjectRemarks = () => {
+    if (marksViewMode === 'bySubject' && activeMarkSubject) {
+      setSubjectGridData(prev => {
+        const next = { ...prev };
+        offeringMarkStudents.forEach(stu => {
+          const rec = next[stu.id] || {};
+          const { finalScore } = computeRowMetrics(rec, activeMarkSubject);
+          const smartRemark = generateSubjectRemark(finalScore ?? 65, activeMarkSubject.name, currentClass?.level || 'O-Level');
+          next[stu.id] = { ...rec, comment: smartRemark };
+        });
+        return next;
       });
-      return next;
-    });
+    } else {
+      setGridData(prev => {
+        const next = { ...prev };
+        availableSubjects.forEach(sub => {
+          const rec = next[sub.id] || {};
+          const { finalScore } = computeRowMetrics(rec, sub);
+          const smartRemark = generateSubjectRemark(finalScore ?? 65, sub.name, currentClass?.level || 'O-Level');
+          next[sub.id] = { ...rec, comment: smartRemark };
+        });
+        return next;
+      });
+    }
     setSavedSuccess(false);
   };
 
@@ -388,8 +481,9 @@ export default function TeacherDashboard() {
   };
 
   const handleSaveNCDC = () => {
-    // Save NCDC continuous assessment to marks
-    const markEntries = enrolledStudents.map(std => {
+    if (!activeNcdcSubject) return;
+    // Save NCDC continuous assessment to marks for students offering this subject
+    const markEntries = offeringNcdcStudents.map(std => {
       const record = ncdcData[std.id] || {};
       const aois = [record.aoi1, record.aoi2, record.aoi3].filter(v => v !== '' && v !== undefined && v !== null);
       const assessment = calculateNCDCContinuousAssessment(aois, record.summative, ncdcScaleMode === '3.0');
@@ -398,7 +492,7 @@ export default function TeacherDashboard() {
 
       return {
         studentId: std.id,
-        subjectId: ncdcSubjectId,
+        subjectId: activeNcdcSubject.id,
         aoi1: toNum(record.aoi1),
         aoi2: toNum(record.aoi2),
         aoi3: toNum(record.aoi3),
@@ -413,7 +507,7 @@ export default function TeacherDashboard() {
     });
 
     saveMarks(markEntries);
-    setNcdcSavedFeedback(`Saved NCDC Continuous Assessment (20% Formative + 80% Summative) for ${enrolledStudents.length} students!`);
+    setNcdcSavedFeedback(`Saved NCDC Continuous Assessment (20% Formative + 80% Summative) for ${offeringNcdcStudents.length} students!`);
     setTimeout(() => setNcdcSavedFeedback(null), 4000);
   };
 
@@ -457,67 +551,86 @@ export default function TeacherDashboard() {
     setTimeout(() => setSavedSuccess(false), 5000);
   };
 
-  const handleCellChange = (subjectId, field, value) => {
-    let numVal = value;
-    if (field !== 'comment') {
-      if (value === '') {
-        numVal = '';
-      } else {
-        const parsed = Number(value);
-        if (isNaN(parsed)) return;
-        const maxVal = ['aoi1', 'aoi2', 'aoi3'].includes(field) ? 3 : 100;
-        numVal = Math.min(maxVal, Math.max(0, parsed));
-      }
-    }
-    setGridData(prev => ({
+  const clampMarkField = (field, value) => {
+    if (field === 'comment' || value === '') return value;
+    const parsed = Number(value);
+    if (isNaN(parsed)) return null;
+    const maxVal = ['aoi1', 'aoi2', 'aoi3'].includes(field) ? 3 : 100;
+    return Math.min(maxVal, Math.max(0, parsed));
+  };
+
+  const handleSubjectCellChange = (studentId, field, value) => {
+    const clean = clampMarkField(field, value);
+    if (clean === null) return;
+    setSubjectGridData(prev => ({
       ...prev,
-      [subjectId]: { ...prev[subjectId], [field]: numVal }
+      [studentId]: { ...prev[studentId], [field]: clean }
     }));
     setSavedSuccess(false);
   };
 
-  const handleSaveAll = () => {
-    if (!selectedStudentId) return;
+  const handleCellChange = (subjectId, field, value) => {
+    const clean = clampMarkField(field, value);
+    if (clean === null) return;
+    setGridData(prev => ({
+      ...prev,
+      [subjectId]: { ...prev[subjectId], [field]: clean }
+    }));
+    setSavedSuccess(false);
+  };
+
+  const buildMarkEntry = (studentId, subjectId, record = {}, sub) => {
     const toNum = (v) => (v !== '' && v !== null && v !== undefined && !isNaN(Number(v)) ? Number(v) : null);
-    const markEntries = availableSubjects.map(sub => {
-      const record = gridData[sub.id] || {};
-      if (isSubjectTwoPapers(sub)) {
-        const b1 = toNum(record.bot1);
-        const b2 = toNum(record.bot2);
-        const m1 = toNum(record.mot1);
-        const m2 = toNum(record.mot2);
-        const e1 = toNum(record.eot1);
-        const e2 = toNum(record.eot2);
-        const computedBot = (b1 !== null && b2 !== null) ? Math.round(((b1 + b2) / 2) * 10) / 10 : (b1 ?? b2 ?? null);
-        const computedMot = (m1 !== null && m2 !== null) ? Math.round(((m1 + m2) / 2) * 10) / 10 : (m1 ?? m2 ?? null);
-        const computedEot = (e1 !== null && e2 !== null) ? Math.round(((e1 + e2) / 2) * 10) / 10 : (e1 ?? e2 ?? null);
-        return { studentId: selectedStudentId, subjectId: sub.id, bot: computedBot, mot: computedMot, eot: computedEot, bot1: b1, bot2: b2, mot1: m1, mot2: m2, eot1: e1, eot2: e2, comment: record.comment || '' };
-      } else {
-        const aoi1 = toNum(record.aoi1);
-        const aoi2 = toNum(record.aoi2);
-        const aoi3 = toNum(record.aoi3);
-        const aois = [aoi1, aoi2, aoi3].filter(v => v !== null);
-        const eotNum = toNum(record.eot);
-        let botVal = toNum(record.bot);
-        const hasAoi = aois.length > 0;
-        if (hasAoi) {
-          const ncdc = calculateNCDCContinuousAssessment(aois, eotNum, true);
-          botVal = ncdc.formative20Score;
-        }
-        return {
-          studentId: selectedStudentId,
-          subjectId: sub.id,
-          bot: botVal,
-          mot: toNum(record.mot),
-          eot: eotNum,
-          aoi1,
-          aoi2,
-          aoi3,
-          ...(hasAoi ? { aoiScaleMode: '3.0', isFormative20: true } : {}),
-          comment: record.comment || ''
-        };
-      }
-    });
+    if (isSubjectTwoPapers(sub)) {
+      const b1 = toNum(record.bot1), b2 = toNum(record.bot2);
+      const m1 = toNum(record.mot1), m2 = toNum(record.mot2);
+      const e1 = toNum(record.eot1), e2 = toNum(record.eot2);
+      const computedBot = (b1 !== null && b2 !== null) ? Math.round(((b1 + b2) / 2) * 10) / 10 : (b1 ?? b2 ?? null);
+      const computedMot = (m1 !== null && m2 !== null) ? Math.round(((m1 + m2) / 2) * 10) / 10 : (m1 ?? m2 ?? null);
+      const computedEot = (e1 !== null && e2 !== null) ? Math.round(((e1 + e2) / 2) * 10) / 10 : (e1 ?? e2 ?? null);
+      return { studentId, subjectId, bot: computedBot, mot: computedMot, eot: computedEot, bot1: b1, bot2: b2, mot1: m1, mot2: m2, eot1: e1, eot2: e2, comment: record.comment || '' };
+    }
+    const aoi1 = toNum(record.aoi1);
+    const aoi2 = toNum(record.aoi2);
+    const aoi3 = toNum(record.aoi3);
+    const aois = [aoi1, aoi2, aoi3].filter(v => v !== null);
+    const eotNum = toNum(record.eot);
+    let botVal = toNum(record.bot);
+    const hasAoi = aois.length > 0;
+    if (hasAoi) {
+      const ncdc = calculateNCDCContinuousAssessment(aois, eotNum, true);
+      botVal = ncdc.formative20Score;
+    }
+    return {
+      studentId,
+      subjectId,
+      bot: botVal,
+      mot: toNum(record.mot),
+      eot: eotNum,
+      aoi1,
+      aoi2,
+      aoi3,
+      ...(hasAoi ? { aoiScaleMode: '3.0', isFormative20: true } : {}),
+      comment: record.comment || ''
+    };
+  };
+
+  const handleSaveAll = () => {
+    if (marksViewMode === 'bySubject') {
+      if (!activeMarkSubject || offeringMarkStudents.length === 0) return;
+      const markEntries = offeringMarkStudents.map(stu =>
+        buildMarkEntry(stu.id, activeMarkSubject.id, subjectGridData[stu.id] || {}, activeMarkSubject)
+      );
+      saveMarks(markEntries);
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 4000);
+      return;
+    }
+
+    if (!selectedStudentId) return;
+    const markEntries = availableSubjects.map(sub =>
+      buildMarkEntry(selectedStudentId, sub.id, gridData[sub.id] || {}, sub)
+    );
     saveMarks(markEntries);
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 4000);
@@ -798,10 +911,10 @@ export default function TeacherDashboard() {
 
             <div>
               <div className="text-base font-bold text-white font-outfit">
-                {activeSubject ? `[${activeSubject.code}] ${activeSubject.name}` : 'Select Subject'}
+                {activeMarkSubject ? `[${activeMarkSubject.code}] ${activeMarkSubject.name}` : 'Select Subject'}
               </div>
               <div className="text-xs text-slate-300 mt-0.5">
-                {currentClass?.name} &bull; Stream {selectedStream}
+                {currentClass?.name} &bull; Stream {selectedStream} &bull; {offeringMarkStudents.length} Offering
               </div>
             </div>
 
@@ -818,6 +931,22 @@ export default function TeacherDashboard() {
                     <option key={cls.id} value={cls.id}>
                       {cls.name} ({cls.level})
                     </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-1">Subject</label>
+                <select
+                  value={selectedSubjectId}
+                  onChange={(e) => {
+                    setSelectedSubjectId(e.target.value);
+                    setNcdcSubjectId(e.target.value);
+                  }}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-600 truncate"
+                >
+                  {availableSubjects.map(sub => (
+                    <option key={sub.id} value={sub.id}>[{sub.code}] {sub.name}</option>
                   ))}
                 </select>
               </div>
@@ -1009,15 +1138,25 @@ export default function TeacherDashboard() {
                   <h3 className="text-xl font-bold text-slate-900 font-outfit">
                     Mark Sheet — {currentClass?.name} ({selectedStream})
                   </h3>
-                  {selectedStudent && (
+                  {marksViewMode === 'bySubject' && activeMarkSubject ? (
+                    <div className="flex items-center flex-wrap gap-2 mt-1">
+                      <span className="text-xs font-mono text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                        {activeMarkSubject.code}
+                      </span>
+                      <span className="text-sm font-bold text-slate-800">{activeMarkSubject.name}</span>
+                      <span className="text-xs font-semibold text-slate-500">
+                        ({offeringMarkStudents.length} student{offeringMarkStudents.length === 1 ? '' : 's'} offering)
+                      </span>
+                    </div>
+                  ) : selectedStudent && (
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-xs font-mono text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">{selectedStudent.lin}</span>
                       <span className="text-sm font-bold text-slate-800">{selectedStudent.name}</span>
                     </div>
                   )}
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     BOT {currentSchool.botWeight || 20}% · MOT {currentSchool.motWeight || 20}% · EOT {currentSchool.eotWeight || 60}%
-                    {isClassALevel && <span className="ml-2 text-indigo-500 font-semibold">· A-Level: Paper 1 &amp; 2 averaged per subject</span>}
+                    {isClassALevel && <span className="ml-2 text-indigo-600 font-semibold">· A-Level: Paper 1 &amp; 2 averaged per subject</span>}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1051,32 +1190,124 @@ export default function TeacherDashboard() {
                   <button
                     type="button"
                     onClick={handleAutoGenerateSubjectRemarks}
-                    disabled={!selectedStudentId}
-                    title="Auto-generate constructive remarks for all subjects based on student scores"
+                    disabled={marksViewMode === 'bySubject' ? offeringMarkStudents.length === 0 : !selectedStudentId}
+                    title="Auto-generate constructive remarks based on scores"
                     className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 disabled:opacity-40 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shrink-0"
                   >
                     <Wand2 className="w-3.5 h-3.5 text-indigo-600" />
                     <span>Auto-Suggest Remarks</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => selectedStudentId && setPreviewAoIStudentId(selectedStudentId)}
-                    disabled={!selectedStudentId}
-                    title="Preview & print this student's Activities of Integration (AoI 1-3) Report"
-                    className="px-3.5 py-2 bg-slate-900 hover:bg-slate-950 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shrink-0"
-                  >
-                    <Printer className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>AoI Report</span>
-                  </button>
+                  {marksViewMode === 'byStudent' && (
+                    <button
+                      type="button"
+                      onClick={() => selectedStudentId && setPreviewAoIStudentId(selectedStudentId)}
+                      disabled={!selectedStudentId}
+                      title="Preview & print this student's Activities of Integration (AoI 1-3) Report"
+                      className="px-3.5 py-2 bg-slate-900 hover:bg-slate-950 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shrink-0"
+                    >
+                      <Printer className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>AoI Report</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleSaveAll}
-                    disabled={!selectedStudentId}
+                    disabled={marksViewMode === 'bySubject' ? offeringMarkStudents.length === 0 : !selectedStudentId}
                     className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 shadow-sm shrink-0"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>Save All Marks</span>
                   </button>
+                </div>
+              </div>
+
+              {/* Subject Picker, Student Search Bar & View Mode Switcher */}
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1 min-w-0">
+                  {marksViewMode === 'bySubject' ? (
+                    <div className="sm:w-64 shrink-0">
+                      <label className="block text-xs font-extrabold uppercase text-slate-600 mb-1">Subject</label>
+                      <select
+                        value={activeMarkSubject?.id || ''}
+                        onChange={(e) => {
+                          setSelectedSubjectId(e.target.value);
+                          setNcdcSubjectId(e.target.value);
+                        }}
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-bold focus:outline-none focus:border-emerald-500"
+                      >
+                        {availableSubjects.map(s => (
+                          <option key={s.id} value={s.id}>[{s.code}] {s.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div className="sm:w-64 shrink-0">
+                      <label className="block text-xs font-extrabold uppercase text-slate-600 mb-1">Student</label>
+                      <select
+                        value={selectedStudentId}
+                        onChange={(e) => setSelectedStudentId(e.target.value)}
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-bold focus:outline-none focus:border-emerald-500"
+                      >
+                        {enrolledStudents.map(stu => (
+                          <option key={stu.id} value={stu.id}>{stu.name} ({stu.lin})</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {marksViewMode === 'bySubject' && (
+                    <div className="flex-1 min-w-0">
+                      <label className="block text-xs font-extrabold uppercase text-slate-600 mb-1">Find Student</label>
+                      <div className="relative">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={studentSearchQuery}
+                          onChange={(e) => setStudentSearchQuery(e.target.value)}
+                          placeholder="Search by student name, LIN, or combination…"
+                          className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-8 py-2 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
+                        />
+                        {studentSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setStudentSearchQuery('')}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                            title="Clear search"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                  {marksViewMode === 'bySubject' && (
+                    <span className="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-xl">
+                      {filteredMarkStudents.length} / {offeringMarkStudents.length} Students
+                    </span>
+                  )}
+                  <div className="flex items-center bg-white border border-slate-300 rounded-xl p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setMarksViewMode('bySubject')}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                        marksViewMode === 'bySubject' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      By Subject
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMarksViewMode('byStudent')}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                        marksViewMode === 'byStudent' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      By Student
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -1086,6 +1317,207 @@ export default function TeacherDashboard() {
                   <p className="font-bold text-slate-700">No students registered in {currentClass?.name} ({selectedStream}).</p>
                   <p className="text-xs text-slate-500 mt-1">Please use the School Admin dashboard to enroll students.</p>
                 </div>
+              ) : marksViewMode === 'bySubject' ? (
+                filteredMarkStudents.length === 0 ? (
+                  <div className="p-10 text-center text-slate-500 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                    <Search className="w-10 h-10 text-slate-400 mx-auto" />
+                    <p className="font-bold text-slate-700">
+                      {studentSearchQuery
+                        ? `No students offering ${activeMarkSubject?.name || 'this subject'} match "${studentSearchQuery}".`
+                        : `No students in ${currentClass?.name} (${selectedStream}) currently offer ${activeMarkSubject?.name || 'this subject'}.`}
+                    </p>
+                    {studentSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setStudentSearchQuery('')}
+                        className="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100"
+                      >
+                        Clear Search
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    {(() => {
+                      const twoPapers = activeMarkSubject ? isSubjectTwoPapers(activeMarkSubject) : false;
+                      const inputCls = "w-12 bg-white border border-slate-300 text-center font-bold text-slate-900 rounded p-1 text-xs focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-400";
+                      return (
+                        <table className="border-collapse text-xs w-full" style={{ borderSpacing: 0 }}>
+                          <thead>
+                            <tr className="bg-slate-900 text-white font-outfit uppercase">
+                              <th rowSpan={twoPapers || isClassOLevel ? 2 : 1} className="p-2.5 text-center border border-slate-700 w-10">#</th>
+                              <th rowSpan={twoPapers || isClassOLevel ? 2 : 1} className="p-2.5 text-left min-w-[180px] border border-slate-700 font-bold text-xs">
+                                Student Offering {activeMarkSubject?.name}
+                              </th>
+                              <th colSpan={twoPapers ? 2 : 1} className="p-2 text-center border border-slate-700 bg-sky-900 text-sky-200 font-bold text-xs">
+                                BOT ({currentSchool.botWeight || 20}%)
+                              </th>
+                              <th colSpan={twoPapers ? 2 : 1} className="p-2 text-center border border-slate-700 bg-indigo-900 text-indigo-200 font-bold text-xs">
+                                MOT ({currentSchool.motWeight || 20}%)
+                              </th>
+                              <th colSpan={twoPapers ? 2 : 1} className="p-2 text-center border border-slate-700 bg-purple-900 text-purple-200 font-bold text-xs">
+                                EOT ({currentSchool.eotWeight || 60}%)
+                              </th>
+                              {isClassOLevel && (
+                                <th colSpan={3} className="p-2 text-center border border-slate-700 bg-emerald-950 text-emerald-200 font-bold text-xs">
+                                  NLSC AoI (0–3.0)
+                                </th>
+                              )}
+                              <th rowSpan={twoPapers || isClassOLevel ? 2 : 1} className="p-2.5 text-center border border-slate-700 bg-emerald-800 text-emerald-100 font-bold text-xs w-16">
+                                Final %
+                              </th>
+                              <th rowSpan={twoPapers || isClassOLevel ? 2 : 1} className="p-2.5 text-center border border-slate-700 font-bold text-xs w-14">
+                                Grade
+                              </th>
+                              <th rowSpan={twoPapers || isClassOLevel ? 2 : 1} className="p-2.5 text-left border border-slate-700 font-bold text-xs min-w-[150px]">
+                                Remark
+                              </th>
+                              <th rowSpan={twoPapers || isClassOLevel ? 2 : 1} className="p-2.5 text-center border border-slate-700 font-bold text-xs w-20">
+                                AoI Report
+                              </th>
+                            </tr>
+                            {(twoPapers || isClassOLevel) && (
+                              <tr className="bg-slate-800 text-slate-300 text-xs font-bold font-outfit uppercase">
+                                {twoPapers ? (
+                                  <>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-sky-900/60 w-14">P1</th>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-sky-900/60 w-14">P2</th>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-indigo-900/60 w-14">P1</th>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-indigo-900/60 w-14">P2</th>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-purple-900/60 w-14">P1</th>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-purple-900/60 w-14">P2</th>
+                                  </>
+                                ) : (
+                                  <>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-sky-900/60 w-14">%</th>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-indigo-900/60 w-14">%</th>
+                                    <th className="py-1.5 px-2 text-center border border-slate-700 bg-purple-900/60 w-14">%</th>
+                                  </>
+                                )}
+                                {isClassOLevel && (
+                                  <>
+                                    <th className="py-1.5 px-1 text-center border border-slate-700 bg-emerald-900/60 w-14">AoI 1</th>
+                                    <th className="py-1.5 px-1 text-center border border-slate-700 bg-emerald-900/60 w-14">AoI 2</th>
+                                    <th className="py-1.5 px-1 text-center border border-slate-700 bg-emerald-900/60 w-14">AoI 3</th>
+                                  </>
+                                )}
+                              </tr>
+                            )}
+                          </thead>
+                          <tbody>
+                            {filteredMarkStudents.map((stu, idx) => {
+                              const data = subjectGridData[stu.id] || {};
+                              const { finalScore, liveGrade } = activeMarkSubject
+                                ? computeRowMetrics(data, activeMarkSubject)
+                                : { finalScore: null, liveGrade: '-' };
+                              const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+
+                              return (
+                                <tr key={stu.id} style={{ backgroundColor: rowBg }} className="hover:bg-emerald-50/30 transition-colors">
+                                  <td className="border border-slate-200 p-2 text-center text-slate-500 font-mono">{idx + 1}</td>
+                                  <td className="border border-slate-200 px-2.5 py-1.5">
+                                    <div className="font-bold text-slate-900 text-xs">{stu.name}</div>
+                                    <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                      <span className="text-[11px] font-mono text-emerald-800 font-semibold">{stu.lin}</span>
+                                      {isClassALevel && stu.combination && (
+                                        <span className="text-[11px] font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-1.5 rounded">
+                                          {stu.combination}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </td>
+
+                                  {twoPapers ? (
+                                    <>
+                                      <td className="border border-slate-200 p-1 text-center bg-sky-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.bot1 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'bot1', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-sky-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.bot2 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'bot2', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-indigo-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.mot1 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'mot1', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-indigo-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.mot2 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'mot2', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-purple-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.eot1 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'eot1', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-purple-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.eot2 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'eot2', e.target.value)} className={inputCls} />
+                                      </td>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <td className="border border-slate-200 p-1 text-center bg-sky-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.bot ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'bot', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-indigo-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.mot ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'mot', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-purple-50/40">
+                                        <input type="number" min="0" max="100" placeholder="–" value={data.eot ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'eot', e.target.value)} className={inputCls} />
+                                      </td>
+                                    </>
+                                  )}
+
+                                  {isClassOLevel && (
+                                    <>
+                                      <td className="border border-slate-200 p-1 text-center bg-emerald-50/40">
+                                        <input type="number" step="0.1" min="0" max="3" placeholder="–" value={data.aoi1 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'aoi1', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-emerald-50/40">
+                                        <input type="number" step="0.1" min="0" max="3" placeholder="–" value={data.aoi2 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'aoi2', e.target.value)} className={inputCls} />
+                                      </td>
+                                      <td className="border border-slate-200 p-1 text-center bg-emerald-50/40">
+                                        <input type="number" step="0.1" min="0" max="3" placeholder="–" value={data.aoi3 ?? ''} onChange={(e) => handleSubjectCellChange(stu.id, 'aoi3', e.target.value)} className={inputCls} />
+                                      </td>
+                                    </>
+                                  )}
+
+                                  <td className="border border-slate-200 p-2 text-center font-black text-emerald-950 bg-emerald-50/50 text-xs">
+                                    {finalScore !== null ? finalScore.toFixed(1) : '—'}
+                                  </td>
+                                  <td className="border border-slate-200 p-2 text-center">
+                                    <span className={`px-2 py-0.5 rounded text-xs font-black ${
+                                      ['D1', 'D2', 'A'].includes(liveGrade) ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
+                                      ['C3', 'C4', 'C5', 'C6', 'B', 'C'].includes(liveGrade) ? 'bg-blue-100 text-blue-800 border border-blue-300' :
+                                      ['P7', 'P8', 'D', 'E', 'O'].includes(liveGrade) ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' :
+                                      liveGrade === '-' ? 'bg-slate-100 text-slate-400' : 'bg-rose-100 text-rose-800 border border-rose-300'
+                                    }`}>
+                                      {liveGrade}
+                                    </span>
+                                  </td>
+                                  <td className="border border-slate-200 p-1">
+                                    <input
+                                      type="text"
+                                      placeholder="Teacher remark…"
+                                      value={data.comment ?? ''}
+                                      onChange={(e) => handleSubjectCellChange(stu.id, 'comment', e.target.value)}
+                                      className="w-full bg-white border border-slate-200 text-xs text-slate-700 rounded p-1.5 focus:outline-none focus:border-emerald-400"
+                                    />
+                                  </td>
+                                  <td className="border border-slate-200 p-1 text-center">
+                                    <button
+                                      type="button"
+                                      onClick={() => setPreviewAoIStudentId(stu.id)}
+                                      title="Preview AoI 1–3 Report"
+                                      className="px-2 py-1 bg-slate-900 hover:bg-slate-950 text-white rounded-lg text-xs font-bold inline-flex items-center space-x-1"
+                                    >
+                                      <Printer className="w-3 h-3 text-emerald-400" />
+                                      <span>AoI</span>
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      );
+                    })()}
+                  </div>
+                )
               ) : (
                 <div className="overflow-x-auto">
                   <table className="border-collapse text-xs w-full" style={{ borderSpacing: 0 }}>
@@ -1698,15 +2130,18 @@ export default function TeacherDashboard() {
                 </div>
               )}
 
-              {/* Controls Bar: Subject Selector & Scale Mode */}
-              <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div>
-                    <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">Assessment Subject</label>
+              {/* Controls Bar: Subject Selector, Search Bar & Scale Mode */}
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1 min-w-0">
+                  <div className="sm:w-56 shrink-0">
+                    <label className="block text-xs font-extrabold uppercase text-slate-600 mb-1">Assessment Subject</label>
                     <select
-                      value={ncdcSubjectId}
-                      onChange={(e) => setNcdcSubjectId(e.target.value)}
-                      className="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-emerald-500"
+                      value={activeNcdcSubject?.id || ''}
+                      onChange={(e) => {
+                        setNcdcSubjectId(e.target.value);
+                        setSelectedSubjectId(e.target.value);
+                      }}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-bold focus:outline-none focus:border-emerald-500"
                     >
                       {availableSubjects.map(s => (
                         <option key={s.id} value={s.id}>[{s.code}] {s.name}</option>
@@ -1714,22 +2149,46 @@ export default function TeacherDashboard() {
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-extrabold uppercase text-slate-500 mb-1">AoI Entry Scale</label>
+                  <div className="flex-1 min-w-0">
+                    <label className="block text-xs font-extrabold uppercase text-slate-600 mb-1">Find Student</label>
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={studentSearchQuery}
+                        onChange={(e) => setStudentSearchQuery(e.target.value)}
+                        placeholder="Search student by name, LIN, or combination…"
+                        className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-8 py-2 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
+                      />
+                      {studentSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setStudentSearchQuery('')}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                          title="Clear search"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="shrink-0">
+                    <label className="block text-xs font-extrabold uppercase text-slate-600 mb-1">AoI Entry Scale</label>
                     <div className="flex items-center bg-white border border-slate-300 rounded-xl p-0.5">
                       <button
                         type="button"
                         onClick={() => setNcdcScaleMode('3.0')}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
                           ncdcScaleMode === '3.0' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
-                        3.0 Scale (NCDC Rubric)
+                        3.0 Scale (NCDC)
                       </button>
                       <button
                         type="button"
                         onClick={() => setNcdcScaleMode('100')}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
                           ncdcScaleMode === '100' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
@@ -1740,23 +2199,31 @@ export default function TeacherDashboard() {
                 </div>
 
                 {/* Quick UNEB Summary Pills */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <div className="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-center">
-                    <span className="text-[11px] text-slate-400 font-bold uppercase block">Formative Weight</span>
+                    <span className="text-[11px] text-slate-500 font-bold uppercase block">Offering</span>
+                    <span className="text-xs font-black text-slate-800">{filteredNcdcStudents.length} / {offeringNcdcStudents.length}</span>
+                  </div>
+                  <div className="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-center">
+                    <span className="text-[11px] text-slate-500 font-bold uppercase block">Formative</span>
                     <span className="text-xs font-black text-emerald-700">20% (UNEB)</span>
                   </div>
                   <div className="bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-center">
-                    <span className="text-[11px] text-slate-400 font-bold uppercase block">Summative Weight</span>
-                    <span className="text-xs font-black text-blue-700">80% (End Term)</span>
+                    <span className="text-[11px] text-slate-500 font-bold uppercase block">Summative</span>
+                    <span className="text-xs font-black text-blue-700">80% (EOT)</span>
                   </div>
                 </div>
               </div>
 
               {/* Table of Students */}
-              {enrolledStudents.length === 0 ? (
-                <div className="p-12 text-center text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
-                  <Users className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                  <p className="font-bold text-slate-700">No students registered in {currentClass?.name} ({selectedStream}).</p>
+              {filteredNcdcStudents.length === 0 ? (
+                <div className="p-12 text-center text-slate-500 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                  <Users className="w-12 h-12 text-slate-400 mx-auto mb-1" />
+                  <p className="font-bold text-slate-700">
+                    {studentSearchQuery
+                      ? `No students offering ${activeNcdcSubject?.name || 'this subject'} match "${studentSearchQuery}".`
+                      : `No students registered offering ${activeNcdcSubject?.name || 'this subject'} in ${currentClass?.name} (${selectedStream}).`}
+                  </p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -1797,7 +2264,7 @@ export default function TeacherDashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                      {enrolledStudents.map((std, idx) => {
+                      {filteredNcdcStudents.map((std, idx) => {
                         const rec = ncdcData[std.id] || {};
                         const aois = [rec.aoi1, rec.aoi2, rec.aoi3].filter(v => v !== '' && v !== undefined && v !== null);
                         const result = calculateNCDCContinuousAssessment(aois, rec.summative, ncdcScaleMode === '3.0');
