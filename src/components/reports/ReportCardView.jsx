@@ -805,7 +805,7 @@ _Powered by Mpumuza Analytics Platform_`;
               >
                 <div>
                   <span className="text-slate-500 block uppercase font-bold text-[9.5px] tracking-wide" style={{ color: '#64748b', display: 'block', textTransform: 'uppercase', fontWeight: 700, fontSize: '9.5px' }}>Student's Name</span>
-                  <span className="font-extrabold text-slate-900 text-[13.5px] block leading-tight" style={{ fontWeight: 800, color: '#0f172a', fontSize: '13.5px', display: 'block', lineHeight: '1.2', wordBreak: 'break-word' }}>{student.name}</span>
+                  <span className="font-black uppercase text-slate-900 text-[16px] block leading-tight tracking-wide" style={{ fontWeight: 900, textTransform: 'uppercase', color: '#0f172a', fontSize: '16px', display: 'block', lineHeight: '1.2', letterSpacing: '0.02em', wordBreak: 'break-word' }}>{(student.name || '').toUpperCase()}</span>
                 </div>
                 <div>
                   <span className="text-slate-500 block uppercase font-bold text-[9.5px] tracking-wide" style={{ color: '#64748b', display: 'block', textTransform: 'uppercase', fontWeight: 700, fontSize: '9.5px' }}>LIN / Reg No.</span>
@@ -857,7 +857,7 @@ _Powered by Mpumuza Analytics Platform_`;
                     {isALevelStudent ? (
                       <>
                         <tr className="bg-slate-900 text-white font-outfit uppercase" style={{ backgroundColor: '#0f172a', color: '#ffffff', textTransform: 'uppercase' }}>
-                          <th rowSpan={2} className="border border-blue-900 py-1.5 px-2.5 text-left text-xs w-44" style={{ border: '1px solid #1e3a8a', padding: '6px 10px', textAlign: 'left', fontSize: '12px', width: '170px', fontFamily: "'Cambria Math', Cambria, Georgia, serif", letterSpacing: '0.02em' }}>
+                          <th rowSpan={2} className="border border-blue-900 py-1.5 px-2.5 text-left text-[13.5px] w-48" style={{ border: '1px solid #1e3a8a', padding: '6px 10px', textAlign: 'left', fontSize: '13.5px', width: '190px', fontFamily: "'Cambria Math', Cambria, Georgia, serif", letterSpacing: '0.02em' }}>
                             SUBJECT
                           </th>
 
@@ -910,7 +910,7 @@ _Powered by Mpumuza Analytics Platform_`;
                       </>
                     ) : isOLevelStudent ? (
                       <tr className="bg-slate-900 text-white font-outfit uppercase" style={{ backgroundColor: '#0f172a', color: '#ffffff', textTransform: 'uppercase' }}>
-                        <th className="border border-blue-900 py-1.5 px-2.5 text-left text-xs w-44" style={{ border: '1px solid #1e3a8a', padding: '6px 10px', textAlign: 'left', fontSize: '12px', width: '175px', fontFamily: "'Cambria Math', Cambria, Georgia, serif", letterSpacing: '0.02em' }}>
+                        <th className="border border-blue-900 py-1.5 px-2.5 text-left text-[13.5px] w-48" style={{ border: '1px solid #1e3a8a', padding: '6px 10px', textAlign: 'left', fontSize: '13.5px', width: '190px', fontFamily: "'Cambria Math', Cambria, Georgia, serif", letterSpacing: '0.02em' }}>
                           SUBJECT
                         </th>
 
@@ -938,7 +938,7 @@ _Powered by Mpumuza Analytics Platform_`;
                       </tr>
                     ) : (
                       <tr className="bg-slate-900 text-white font-outfit uppercase" style={{ backgroundColor: '#0f172a', color: '#ffffff', textTransform: 'uppercase' }}>
-                        <th className="border border-blue-900 py-1.5 px-2.5 text-left text-xs w-44" style={{ border: '1px solid #1e3a8a', padding: '6px 10px', textAlign: 'left', fontSize: '12px', width: '180px', fontFamily: "'Cambria Math', Cambria, Georgia, serif", letterSpacing: '0.02em' }}>
+                        <th className="border border-blue-900 py-1.5 px-2.5 text-left text-[13.5px] w-48" style={{ border: '1px solid #1e3a8a', padding: '6px 10px', textAlign: 'left', fontSize: '13.5px', width: '190px', fontFamily: "'Cambria Math', Cambria, Georgia, serif", letterSpacing: '0.02em' }}>
                           SUBJECT
                         </th>
 
@@ -988,13 +988,14 @@ _Powered by Mpumuza Analytics Platform_`;
                         return (
                           <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'} style={{ backgroundColor: idx % 2 === 0 ? '#ffffff' : '#f8fafc' }}>
                           <td
-                            className="border border-blue-900 py-1.5 px-2.5 font-bold text-slate-900 text-[12px] w-44"
+                            className="border border-blue-900 py-1.5 px-2.5 font-bold text-slate-900 text-[14px] w-48"
                             style={{
                               border: '1px solid #1e3a8a',
-                              padding: '4px 8px',
+                              padding: '5px 8px',
                               fontWeight: 700,
                               color: '#0f172a',
-                              fontSize: '12px',
+                              fontSize: '14px',
+                              lineHeight: '1.25',
                               fontFamily: "'Cambria Math', Cambria, Georgia, serif"
                             }}
                             title={cleanSubjectTitle(row.subject.name)}
